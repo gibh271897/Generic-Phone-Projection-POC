@@ -1,0 +1,37 @@
+digraph scenario_B {
+    rankdir=TB;
+    node [fontname="Segoe UI", fontsize=11];
+    edge [fontname="Segoe UI", fontsize=10];
+
+    title [label="Scenario B: Connection Failure During Connect\nsimulate_connection_failure", shape=plaintext, fontsize=14, fontcolor="#C62828"];
+
+    app [label="App", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+    mw [label="Middleware\nFacade", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00"];
+    sm [label="SessionManager", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+    cm [label="ConnectionMgr", shape=box, style="filled,rounded", fillcolor="#E8F5E9", color="#388E3C"];
+    er [label="EventRouter", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00"];
+
+    app -> mw [label="1. create_session(profile)\n→ session_id", color="#1976D2"];
+    app -> mw [label="2. connect(session_id)", color="#1976D2"];
+    mw -> sm [label="3. connect()\nIdle→Discovering→Connecting", color="#F57C00"];
+    sm -> cm [label="4. connect(profile)\n→ async handshake", color="#1976D2"];
+
+    // Failure injection
+    app -> mw [label="5. simulate_connection_failure()\n(Middleware public API)", color="#C62828", penwidth=2, style=bold];
+    mw -> cm [label="6. simulate_connection_failure()\n(Adapter specific)", color="#F57C00", penwidth=2, style=bold];
+    cm -> cm [label="7. Set state=Error\nFire state_callback(Error)", color="#C62828", style=dotted];
+    cm -> sm [label="8. state_callback(Error, code)\nConnecting→Error", color="#C62828", penwidth=2];
+    sm -> er [label="9. publish(SessionError)\nErrorCode=ConnectionFailed", color="#C62828", style=dashed, penwidth=2];
+
+    // App tries to use session
+    app -> mw [label="10. render_video(...)\nor send_nav(...)\n→ BLOCKED: session in error", color="#C62828", style=bold];
+    mw -> sm [label="11. get_session_state()\n→ Error", color="#C62828"];
+    sm -> mw [label="12. Result: Error", color="#C62828"];
+    mw -> app [label="13. \"Session is in error state:\nConnectionFailed\"", color="#C62828", penwidth=2];
+
+    // Recovery
+    app -> mw [label="14. reconnect(session_id)", color="#7B1FA2", penwidth=2];
+    mw -> sm [label="15. reconnect()\nError→Discovering→Connecting", color="#7B1FA2", penwidth=2];
+
+    notes [label="Key Points:\n• simulate_connection_failure() is\n  public API on Middleware facade\n• Delegates to active adapter's\n  ConnectionManager\n• SessionManager transitions to Error\n• Demo app gates commands on\n  session_error_ flag\n• Only quit/disconnect work\n• reconnect() recovers from Error", shape=note, style="filled", fillcolor="#FFCCBC"];
+}

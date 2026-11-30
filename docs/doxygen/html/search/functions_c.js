@@ -1,0 +1,10 @@
+var searchData=
+[
+  ['negotiate_5fcapabilities_0',['negotiate_capabilities',['../classphone__projection_1_1core_1_1ICapabilityProvider.html#a529a5c9d66d717eb0ae70e6ddf1545ec',1,'phone_projection::core::ICapabilityProvider::negotiate_capabilities()'],['../classphone__projection_1_1ivi_1_1IVICapabilityProvider.html#a2e3d800cc2d770d19c4668fd1fd7c859',1,'phone_projection::ivi::IVICapabilityProvider::negotiate_capabilities()'],['../classphone__projection_1_1platform_1_1CapabilityProviderBase.html#a69c314f4267cb0aa1add99c596abd4b5',1,'phone_projection::platform::CapabilityProviderBase::negotiate_capabilities()'],['../classphone__projection_1_1smart__cluster_1_1SmartClusterCapabilityProvider.html#a168331f6bac6a1904a0f4e74c274dabb',1,'phone_projection::smart_cluster::SmartClusterCapabilityProvider::negotiate_capabilities()']]],
+  ['notify_5fauth_5fevent_1',['notify_auth_event',['../classphone__projection_1_1core_1_1AuthenticationManagerImpl.html#a2d041e97e3f67ad8b37564c689937364',1,'phone_projection::core::AuthenticationManagerImpl']]],
+  ['notify_5fconnection_5fcomplete_2',['notify_connection_complete',['../classphone__projection_1_1platform_1_1ConnectionManagerBase.html#ae084240504f226365e528157adad6997',1,'phone_projection::platform::ConnectionManagerBase']]],
+  ['notify_5fdata_5freceived_3',['notify_data_received',['../classphone__projection_1_1platform_1_1ConnectionManagerBase.html#adb91ff5bb6c1c22ca58808bdf065b81e',1,'phone_projection::platform::ConnectionManagerBase']]],
+  ['notify_5finput_5freceived_4',['notify_input_received',['../classphone__projection_1_1platform_1_1InputHandlerBase.html#a0bae1a1a04b065aab98a05dc4e332f00',1,'phone_projection::platform::InputHandlerBase']]],
+  ['notify_5fstate_5fchange_5',['notify_state_change',['../classphone__projection_1_1core_1_1SessionManagerImpl.html#a240ea7b223e349b33282d8d6b15e0b00',1,'phone_projection::core::SessionManagerImpl']]],
+  ['notify_5ftemplate_5fchange_6',['notify_template_change',['../classphone__projection_1_1platform_1_1UiRendererBase.html#a2455777e02ca9b7f4df9fdbcce6a9554',1,'phone_projection::platform::UiRendererBase']]]
+];

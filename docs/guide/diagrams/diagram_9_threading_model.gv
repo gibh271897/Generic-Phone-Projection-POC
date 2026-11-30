@@ -1,0 +1,48 @@
+digraph threading_model {
+    rankdir=TB;
+    node [fontname="Segoe UI", fontsize=11];
+    edge [fontname="Segoe UI", fontsize=10];
+
+    // Main Thread
+    main [label="Main Thread\n• Demo App REPL\n• CommandParser\n• User input handling\n• Synchronous API calls", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2", penwidth=2];
+
+    // AsyncOutput Thread
+    async_out [label="AsyncOutput Thread\n• Dedicated thread\n• Drains ConcurrentQueue<string>\n• Writes to stdout (prevents interleaving)\n• Started in DemoController ctor\n• Joined in destructor", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+
+    // ThreadPool (4 workers)
+    pool [label="ThreadPool (4 workers)\ncommon::ThreadPool\n• Fixed-size worker pool\n• enqueue() returns std::future\n• Used by:\n  - EventRouter::publish_async()\n  - AuthManager (async auth)\n  - LoggingDiagnostics (worker)", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00"];
+
+    // Connection Manager Threads (4 adapters)
+    cm_aa [label="AndroidAutoConnectionManager\n• Async handshake thread\n• Simulates USB/BT connect (~200ms)\n• State: atomic<State>\n• Callback mutex protection\n• Joined in destructor + before reassign", shape=box, style="filled,rounded", fillcolor="#E8F5E9", color="#388E3C"];
+    cm_cp [label="CarPlayConnectionManager\n• Async handshake thread\n• Simulates iAP2 + WiFi\n• Same pattern as AA", shape=box, style="filled,rounded", fillcolor="#E8F5E9", color="#388E3C"];
+    cm_ivi [label="IVIConnectionManager\n• Async connect thread\n• Ethernet/USB/WiFi simulation\n• Multi-zone awareness", shape=box, style="filled,rounded", fillcolor="#E8F5E9", color="#388E3C"];
+    cm_sc [label="SmartClusterConnectionManager\n• CAN/Ethernet simulation\n• Priority message handling\n• Gauge update thread", shape=box, style="filled,rounded", fillcolor="#E8F5E9", color="#388E3C"];
+
+    // AuthManager Thread
+    auth_thread [label="AuthManager Thread\n• Simulated auth delay (~500ms)\n• PIN/Cert/OAuth/Custom\n• condition_variable for sync\n• Joined in destructor + before\n  reassign in start_authentication()", shape=box, style="filled,rounded", fillcolor="#F3E5F5", color="#7B1FA2"];
+
+    // LoggingDiagnostics Worker
+    log_worker [label="LoggingDiagnostics Worker\n• Async file writing\n• Log rotation (size + count)\n• JSON structured output\n• Queue + mutex\n• CRITICAL: join OUTSIDE mutex in shutdown()", shape=box, style="filled,rounded", fillcolor="#F3E5F5", color="#7B1FA2"];
+
+    // ConcurrentQueue (shared)
+    queue [label="ConcurrentQueue<T>\ncommon::ConcurrentQueue\n• Thread-safe producer/consumer\n• condition_variable for wait\n• Used by:\n  - AsyncOutput (string queue)\n  - LoggingDiagnostics (log entry queue)\n  - ThreadPool (task queue)", shape=note, style="filled", fillcolor="#FFF9C4"];
+
+    // Mutex protection notes
+    mutex_notes [label="Mutex Rules (Verified Fixed):\n✓ All public methods lock mutex\n✓ Thread joined in destructor\n✓ Thread joined BEFORE reassignment\n✗ NEVER join while holding mutex\n  (LoggingDiagnostics fixed this)\n✓ RAII: std::lock_guard / unique_lock", shape=note, style="filled", fillcolor="#FFCCBC"];
+
+    // Connections
+    main -> async_out [label="enqueue log string", color="#1976D2", style=dashed];
+    main -> pool [label="enqueue async tasks", color="#F57C00", style=dashed];
+    main -> cm_aa [label="connect() → starts thread", color="#388E3C", style=dashed];
+    main -> auth_thread [label="start_auth() → starts thread", color="#7B1FA2", style=dashed];
+    main -> log_worker [label="log() → enqueues entry", color="#7B1FA2", style=dashed];
+
+    async_out -> queue [label="drains string queue", color="#1976D2"];
+    pool -> queue [label="task queue", color="#F57C00"];
+    log_worker -> queue [label="drains log entry queue", color="#7B1FA2"];
+
+    // Thread counts
+    counts [label="Thread Summary:\n• 1 Main thread\n• 1 AsyncOutput thread\n• 4 ThreadPool workers\n• 4 Connection manager threads (1 per adapter)\n• 1 AuthManager thread\n• 1 LoggingDiagnostics worker\n= 12 threads max (but typically 6-8 active)", shape=note, style="filled", fillcolor="#E8F5E9"];
+
+    main -> counts [style=invis];
+}

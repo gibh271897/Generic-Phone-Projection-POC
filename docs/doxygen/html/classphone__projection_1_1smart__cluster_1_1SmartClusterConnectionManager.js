@@ -1,0 +1,26 @@
+var classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager =
+[
+    [ "SmartClusterConnectionManager", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#ac867d1d0d128cd4d6bda524d51b81788", null ],
+    [ "~SmartClusterConnectionManager", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#ae46dae33d4f32061458b7dc13b19a715", null ],
+    [ "connect", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#a90f25469e29a0fe9a9262bdf46b73bcc", null ],
+    [ "disconnect", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#a3b531d1a5961ad827f82770ecff4e18b", null ],
+    [ "get_state", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#ae8f0e3fa75a1bbcd962e4d5db3e0be96", null ],
+    [ "register_callback", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#a5b6517e961e4ff46383348f7c068a03c", null ],
+    [ "register_can_callback", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#a71692e1dcb8de07071808fc915c04ecb", null ],
+    [ "register_connection_complete_callback", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#ac9a5ed2675e3a10cf74eda86bf7ef239", null ],
+    [ "register_data_callback", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#ada51fd5c50c2d63f5dd6fbee16e45f31", null ],
+    [ "send_can_frame", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#ab44b2342e2642daf0c93e1ccea3468e2", null ],
+    [ "send_data", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#a7112b2c468f2108b66c618ef8bf29bcf", null ],
+    [ "simulate_connection_failure", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#afe5c7086c760b6eb3e909b3dcbcde187", null ],
+    [ "simulate_connection_success", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#a0a3e87131672df3330a7e46ec88e093b", null ],
+    [ "simulate_device_discovered", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#a89653cadd9c9eb08f5e19386cc1b0e3d", null ],
+    [ "simulate_link_loss", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#a1a9fa5a3f7d281e61fe48131f4d3c163", null ],
+    [ "can_callback_", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#a486a7f4f9658490899e3940763dfa998", null ],
+    [ "connection_callback_", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#a7127c5dc5a1aba55295eb77a711dc045", null ],
+    [ "connection_complete_callback_", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#a244718d998a025a0339d0405542cec94", null ],
+    [ "current_profile_", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#af7d79e73c5de87a796fbd54fd1f77c22", null ],
+    [ "data_callback_", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#a1d47fa545f8ca74ffef1a77326b856fc", null ],
+    [ "running_", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#a67105a4190dba420aa4b95318eabe9c1", null ],
+    [ "simulation_thread_", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#a7e2fea0d7b05c28f57aeee6433a350ea", null ],
+    [ "state_", "classphone__projection_1_1smart__cluster_1_1SmartClusterConnectionManager.html#a339e29fa92870f79735885dea0e3dc1e", null ]
+];

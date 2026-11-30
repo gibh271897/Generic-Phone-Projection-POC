@@ -1,0 +1,30 @@
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26200.
+-- {fmt} version: 11.1.3
+-- Build type: Release
+-- Using the multi-header code from C:/Users/gibh271897/phone-projection-middleware/build/_deps/nlohmann_json-src/include/
+-- Phone Projection Middleware Configuration:
+--   Version: 1.0.0
+--   Build Type: Release
+--   Shared Libs: OFF
+--   Tests: ON
+--   Examples: ON
+-- Configuring done (15.0s)
+-- Generating done (0.4s)
+-- Build files have been written to: C:/Users/gibh271897/phone-projection-middleware/build
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  fmt.vcxproj -> C:\Users\gibh271897\phone-projection-middleware\build\lib\Release\fmt.lib
+  pp_common.vcxproj -> C:\Users\gibh271897\phone-projection-middleware\build\lib\Release\pp_common.lib
+  pp_platform.vcxproj -> C:\Users\gibh271897\phone-projection-middleware\build\lib\Release\pp_platform.lib
+  pp_core.vcxproj -> C:\Users\gibh271897\phone-projection-middleware\build\lib\Release\pp_core.lib
+  pp_android_auto.vcxproj -> C:\Users\gibh271897\phone-projection-middleware\build\lib\Release\pp_android_auto.lib
+  pp_carplay.vcxproj -> C:\Users\gibh271897\phone-projection-middleware\build\lib\Release\pp_carplay.lib
+  pp_ivi.vcxproj -> C:\Users\gibh271897\phone-projection-middleware\build\lib\Release\pp_ivi.lib
+  pp_smart_cluster.vcxproj -> C:\Users\gibh271897\phone-projection-middleware\build\lib\Release\pp_smart_cluster.lib
+  demo_app.vcxproj -> C:\Users\gibh271897\phone-projection-middleware\build\bin\Release\demo_app.exe
+  gmock.vcxproj -> C:\Users\gibh271897\phone-projection-middleware\build\lib\Release\gmock.lib
+  gmock_main.vcxproj -> C:\Users\gibh271897\phone-projection-middleware\build\lib\Release\gmock_main.lib
+  gtest.vcxproj -> C:\Users\gibh271897\phone-projection-middleware\build\lib\Release\gtest.lib
+  gtest_main.vcxproj -> C:\Users\gibh271897\phone-projection-middleware\build\lib\Release\gtest_main.lib
+  integration_tests.vcxproj -> C:\Users\gibh271897\phone-projection-middleware\build\bin\Release\integration_tests.exe
+  unit_tests.vcxproj -> C:\Users\gibh271897\phone-projection-middleware\build\bin\Release\unit_tests.exe

@@ -1,0 +1,38 @@
+digraph scenario_E {
+    rankdir=TB;
+    node [fontname="Segoe UI", fontsize=11];
+    edge [fontname="Segoe UI", fontsize=10];
+
+    title [label="Scenario E: Reconnection After Failure\nreconnect() recovers from Error", shape=plaintext, fontsize=14, fontcolor="#388E3C"];
+
+    app [label="App", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+    mw [label="Middleware\nFacade", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00"];
+    sm [label="SessionManager", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+    cm [label="ConnectionMgr", shape=box, style="filled,rounded", fillcolor="#E8F5E9", color="#388E3C"];
+    am [label="AuthManager", shape=box, style="filled,rounded", fillcolor="#F3E5F5", color="#7B1FA2"];
+    er [label="EventRouter", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00"];
+
+    // Previous failure (any of B, C, D)
+    app -> mw [label="1. Session in Error state\n(after connection_failure /\nlink_loss / auth_failure)", color="#C62828", style=dashed];
+    mw -> sm [label="2. get_session_state()\n→ Error", color="#C62828", style=dashed];
+
+    // Reconnect
+    app -> mw [label="3. reconnect(session_id)", color="#388E3C", penwidth=2, style=bold];
+    mw -> sm [label="4. reconnect()\nError→Discovering→Connecting\n(Valid from Idle/Error)", color="#388E3C", penwidth=2];
+    sm -> cm [label="5. connect(profile)\n→ async handshake", color="#1976D2"];
+    cm -> cm [label="6. [thread] handshake\n~200ms simulation", color="#388E3C", style=dotted];
+    cm -> sm [label="7. connection_complete_cb(caps)\nConnecting→Connected", color="#388E3C"];
+    sm -> sm [label="8. negotiate_capabilities()\nvehicle ∩ phone", color="#1976D2"];
+    sm -> er [label="9. publish(SessionConnected)", color="#1976D2", style=dashed];
+    sm -> am [label="10. start_authentication()\nConnected→Authenticating", color="#7B1FA2"];
+    am -> am [label="11. [thread] PIN verify\n~500ms simulation", color="#7B1FA2", style=dotted];
+    am -> sm [label="12. complete_auth(true)\nAuthenticating→Ready→Projecting", color="#7B1FA2"];
+    sm -> er [label="13. publish(SessionCapabilityChanged)\npublish(Projecting)", color="#7B1FA2", style=dashed];
+
+    // Now projection works again
+    app -> mw [label="14. render_video(...)\n→ WORKS!", color="#388E3C", penwidth=2];
+    app -> mw [label="15. send_nav(...)\n→ WORKS!", color="#388E3C", penwidth=2];
+    app -> mw [label="16. send_input(...)\n→ WORKS!", color="#388E3C", penwidth=2];
+
+    notes [label="Key Points:\n• reconnect() valid from Idle, Error,\n  Disconnecting states\n• Full lifecycle repeats:\n  Discovering→Connecting→Connected\n  →Authenticating→Ready→Projecting\n• Capability renegotiation happens\n• New resource grants needed\n• Previous session cleaned up\n  (resources released on Error)\n• Demonstrates recoverable Error state", shape=note, style="filled", fillcolor="#C8E6C9"];
+}

@@ -1,0 +1,82 @@
+digraph analogy_mapping {
+    rankdir=LR;
+    node [fontname="Segoe UI", fontsize=11];
+    edge [fontname="Segoe UI", fontsize=10];
+
+    // Hotel side
+    subgraph cluster_hotel {
+        label="🏨 Hotel (Car System)";
+        style=filled;
+        fillcolor="#E8F5E9";
+        color="#388E3C";
+        penwidth=2;
+
+        guest [label="👤 Guest\n(Phone)", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+        hotel [label="🏨 Hotel\n(Car IVI System)", shape=box, style="filled,rounded", fillcolor="#C8E6C9", color="#388E3C"];
+
+        front_desk [label="🏨 Front Desk\n(Middleware Core)\nProjectionMiddlewareImpl", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00"];
+
+        checkin [label="📋 Check-in Process\n(Session Creation)\nSessionManagerImpl::create_session()", shape=box, style="filled,rounded", fillcolor="#FFF9C4", color="#FBC02D"];
+        id_check [label="🪪 ID Check\n(Authentication)\nAuthenticationManagerImpl", shape=box, style="filled,rounded", fillcolor="#FFF9C4", color="#FBC02D"];
+        room_key [label="🔑 Room Key Card\n(Resource Token)\nResourceGrant::token", shape=box, style="filled,rounded", fillcolor="#FFF9C4", color="#FBC02D"];
+        facilities [label="🏊 Facilities List\n(Capabilities)\nCapabilities struct", shape=box, style="filled,rounded", fillcolor="#FFF9C4", color="#FBC02D"];
+        room_assign [label="🏠 Room Assignment\n(Capability Negotiation)\nCapabilityProviderBase::negotiate()", shape=box, style="filled,rounded", fillcolor="#FFF9C4", color="#FBC02D"];
+        bellhop [label="🧳 Bellhop (Luggage)\n(Connection Manager)\nIConnectionManager + Adapters", shape=box, style="filled,rounded", fillcolor="#F3E5F5", color="#7B1FA2"];
+        room_service [label="🍽️ Room Service\n(Resource Manager)\nIResourceManager", shape=box, style="filled,rounded", fillcolor="#F3E5F5", color="#7B1FA2"];
+        guest_requests [label="📞 Guest Requests (Dial 0)\n(Input Handler)\nIInputHandler", shape=box, style="filled,rounded", fillcolor="#F3E5F5", color="#7B1FA2"];
+        tv_system [label="📺 TV/Entertainment\n(UI Renderer)\nIUiRenderer", shape=box, style="filled,rounded", fillcolor="#F3E5F5", color="#7B1FA2"];
+        amenities [label="📖 Hotel Amenities Brochure\n(Capability Provider)\nICapabilityProvider", shape=box, style="filled,rounded", fillcolor="#F3E5F5", color="#7B1FA2"];
+        checkout [label="🚪 Check-out\n(Disconnect)\nSessionManagerImpl::disconnect()", shape=box, style="filled,rounded", fillcolor="#FFCCBC", color="#E65100"];
+        chain_standards [label="🏨 Hotel Chain Standards\n(Platform Interfaces)\nIPlatformAdapter + 5 interfaces", shape=box, style="filled,rounded", fillcolor="#E1BEE7", color="#7B1FA2"];
+        individual_hotel [label="🏩 Individual Hotel\n(Platform Adapter)\nAndroidAutoAdapter, IVIAdapter, etc.", shape=box, style="filled,rounded", fillcolor="#CE93D8", color="#7B1FA2"];
+    }
+
+    // Project side
+    subgraph cluster_project {
+        label="💻 Project (Phone Projection Middleware)";
+        style=filled;
+        fillcolor="#E3F2FD";
+        color="#1976D2";
+        penwidth=2;
+
+        phone_proj [label="📱 Phone\n(Android Auto / CarPlay)", shape=box, style="filled,rounded", fillcolor="#BBDEFB", color="#1976D2"];
+        car_proj [label="🚗 Car System\n(IVI / Smart Cluster)", shape=box, style="filled,rounded", fillcolor="#BBDEFB", color="#1976D2"];
+
+        mw_core [label="🏨 Middleware Core\n(ProjectionMiddlewareImpl)\nFacade: single entry point", shape=box, style="filled,rounded", fillcolor="#FFE0B2", color="#F57C00"];
+
+        session_mgr [label="📋 SessionManager\n9-state lifecycle\ncreate/connect/disconnect/reconnect", shape=box, style="filled,rounded", fillcolor="#FFE0B2", color="#F57C00"];
+        auth_mgr [label="🪪 AuthManager\nPIN/Cert/OAuth\nAsync simulation", shape=box, style="filled,rounded", fillcolor="#FFE0B2", color="#F57C00"];
+        resource_token [label="🔑 ResourceGrant\nOpaque token string\n\"res_\" + counter", shape=box, style="filled,rounded", fillcolor="#FFE0B2", color="#F57C00"];
+        caps_struct [label="🏊 Capabilities\nBoolean + Numeric +\nCodecs + Templates", shape=box, style="filled,rounded", fillcolor="#FFE0B2", color="#F57C00"];
+        negotiate [label="🏠 CapabilityProviderBase\nIntersection logic\nvehicle ∩ phone", shape=box, style="filled,rounded", fillcolor="#FFE0B2", color="#F57C00"];
+        conn_mgr [label="🧳 ConnectionManager\nTransport: USB/BT/Ethernet/CAN\nAsync handshake simulation", shape=box, style="filled,rounded", fillcolor="#E1BEE7", color="#7B1FA2"];
+        res_mgr [label="🍽️ ResourceManager\n5 types: Audio/Video/Nav/Input/Sensor\nToken grants + callbacks", shape=box, style="filled,rounded", fillcolor="#E1BEE7", color="#7B1FA2"];
+        input_hdlr [label="📞 InputHandler\n5 types: Touch/Rotary/Key/Voice/HW\nFocus + simulation", shape=box, style="filled,rounded", fillcolor="#E1BEE7", color="#7B1FA2"];
+        ui_renderer [label="📺 UiRenderer\n10 templates: Nav/Media/List/Grid/...\nSurface + JSON payload", shape=box, style="filled,rounded", fillcolor="#E1BEE7", color="#7B1FA2"];
+        cap_provider [label="📖 CapabilityProvider\nNegotiation + supports()\nMax capabilities per adapter", shape=box, style="filled,rounded", fillcolor="#E1BEE7", color="#7B1FA2"];
+        disconnect_mgr [label="🚪 SessionManager::disconnect()\nGraceful cleanup\nResources released", shape=box, style="filled,rounded", fillcolor="#FFCCBC", color="#E65100"];
+        platform_iface [label="🏨 IPlatformAdapter\nFactory + Registry\n5 component getters", shape=box, style="filled,rounded", fillcolor="#E1BEE7", color="#7B1FA2"];
+        platform_adapter [label="🏩 Adapter: AndroidAuto/CarPlay/IVI/SmartCluster\nREGISTER_ADAPTER macro\nImplements all 5 interfaces", shape=box, style="filled,rounded", fillcolor="#CE93D8", color="#7B1FA2"];
+    }
+
+    // Mapping arrows
+    guest -> phone_proj [label="maps to", color="#1976D2", penwidth=2, style=bold];
+    hotel -> car_proj [label="maps to", color="#388E3C", penwidth=2, style=bold];
+    front_desk -> mw_core [label="maps to", color="#F57C00", penwidth=2, style=bold];
+    checkin -> session_mgr [label="maps to", color="#FBC02D", penwidth=2, style=bold];
+    id_check -> auth_mgr [label="maps to", color="#FBC02D", penwidth=2, style=bold];
+    room_key -> resource_token [label="maps to", color="#FBC02D", penwidth=2, style=bold];
+    facilities -> caps_struct [label="maps to", color="#FBC02D", penwidth=2, style=bold];
+    room_assign -> negotiate [label="maps to", color="#FBC02D", penwidth=2, style=bold];
+    bellhop -> conn_mgr [label="maps to", color="#7B1FA2", penwidth=2, style=bold];
+    room_service -> res_mgr [label="maps to", color="#7B1FA2", penwidth=2, style=bold];
+    guest_requests -> input_hdlr [label="maps to", color="#7B1FA2", penwidth=2, style=bold];
+    tv_system -> ui_renderer [label="maps to", color="#7B1FA2", penwidth=2, style=bold];
+    amenities -> cap_provider [label="maps to", color="#7B1FA2", penwidth=2, style=bold];
+    checkout -> disconnect_mgr [label="maps to", color="#E65100", penwidth=2, style=bold];
+    chain_standards -> platform_iface [label="maps to", color="#7B1FA2", penwidth=2, style=bold];
+    individual_hotel -> platform_adapter [label="maps to", color="#7B1FA2", penwidth=2, style=bold];
+
+    // Key insight
+    insight [label="💡 KEY INSIGHT\n━━━━━━━━━━━━━\nThe middleware is the FRONT DESK.\nIt speaks the HOTEL CHAIN STANDARDS\n(platform interfaces) to ANY hotel\n(IVI, Smart Cluster, Android Auto,\nCarPlay). Each hotel implements the\nstandards differently (adapters), but\nthe guest (phone) sees a consistent\nexperience. The room key (resource\ntoken) grants access to facilities\n(video, audio, nav). Check-in\n(session) → ID check (auth) → room\nassignment (capability negotiation)\n→ enjoy stay (projection) → check-out.", shape=note, style="filled", fillcolor="#FFF3E0", fontsize=12];
+}

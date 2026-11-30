@@ -1,0 +1,42 @@
+digraph capability_negotiation {
+    rankdir=TB;
+    node [fontname="Segoe UI", fontsize=11];
+    edge [fontname="Segoe UI", fontsize=10];
+
+    // Vehicle Capabilities (IVI Example)
+    vehicle [label="Vehicle Capabilities\n(IVI Adapter - 1280x720 screen)\n━━━━━━━━━━━━━━━━━━━━━\nsupports_touch: true\nsupports_rotary: true\nsupports_keyboard: true\nsupports_voice: true\nsupports_video: true\nsupports_audio: true\nsupports_navigation: true\nmax_video_width: 1920\nmax_video_height: 1080\nsupported_codecs: [H264, VP8, VP9, HEVC]\nsupported_templates: [Nav, Media, List, Grid,\n  Pane, Message, SignIn, LongMsg, Search,\n  TabBar, Alert, ActionSheet]", shape=box, style="filled,rounded", fillcolor="#E8F5E9", color="#388E3C"];
+
+    // Phone Capabilities (Android Auto Example)
+    phone [label="Phone Capabilities\n(Android Auto - simulated)\n━━━━━━━━━━━━━━━━━━━━━\nsupports_touch: true\nsupports_rotary: true\nsupports_keyboard: true\nsupports_voice: true\nsupports_video: true\nsupports_audio: true\nsupports_navigation: true\nmax_video_width: 1280\nmax_video_height: 720\nsupported_codecs: [H264, VP8, VP9]\nsupported_templates: [Nav, Media, List, Grid,\n  Pane, Message, SignIn, LongMsg, Search]", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+
+    // Negotiation Engine
+    negotiate [label="CapabilityProviderBase::negotiate_capabilities()\ninclude/platform/capability_provider.hpp:34-65\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nIntersection Logic:\n• Boolean: vehicle && phone\n• Numeric: min(vehicle, phone)\n• Codecs: set_intersection()\n• Templates: set_intersection()", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00", penwidth=2];
+
+    // Result - Negotiated Capabilities
+    result [label="Negotiated Capabilities (Result)\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nsupports_touch: true ✓\nsupports_rotary: true ✓\nsupports_keyboard: true ✓\nsupports_voice: true ✓\nsupports_video: true ✓\nsupports_audio: true ✓\nsupports_navigation: true ✓\nmax_video_width: 1280 (min)\nmax_video_height: 720 (min)\nsupported_codecs: [H264, VP8, VP9]\nsupported_templates: [Nav, Media, List, Grid,\n  Pane, Message, SignIn, LongMsg, Search]\n\n✗ HEVC dropped (phone doesn't support)\n✗ TabBar, Alert, ActionSheet dropped\n  (phone doesn't support)", shape=box, style="filled,rounded", fillcolor="#F3E5F5", color="#7B1FA2", penwidth=2];
+
+    // Session Manager uses this
+    session_mgr [label="SessionManagerImpl::set_session_connected()\nsrc/core/session_manager.cpp:343\n• Stores negotiated caps in SessionInfo\n• Publishes SessionCapabilityChanged event\n• Auto-starts authentication", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+
+    // Flow
+    vehicle -> negotiate [label="vehicle_caps", color="#388E3C", penwidth=2];
+    phone -> negotiate [label="phone_caps", color="#1976D2", penwidth=2];
+    negotiate -> result [label="intersection", color="#F57C00", penwidth=2];
+    result -> session_mgr [label="store + publish", color="#7B1FA2", penwidth=2];
+
+    // Code snippets
+    code1 [label="Boolean Negotiation:\nresult.supports_touch =\n  vehicle.supports_touch &&\n  phone.supports_touch;\n// true && true = true", shape=note, style="filled", fillcolor="#FFF9C4"];
+    code2 [label="Numeric Negotiation:\nresult.max_video_width =\n  std::min(vehicle.max_video_width,\n           phone.max_video_width);\n// min(1920, 1280) = 1280", shape=note, style="filled", fillcolor="#FFF9C4"];
+    code3 [label="Set Intersection:\nstd::set_intersection(\n  vehicle.codecs.begin(), vehicle.codecs.end(),\n  phone.codecs.begin(), phone.codecs.end(),\n  back_inserter(result.codecs));\n// [H264, VP8, VP9, HEVC] ∩ [H264, VP8, VP9]\n// = [H264, VP8, VP9]", shape=note, style="filled", fillcolor="#FFF9C4"];
+
+    negotiate -> code1 [style=invis];
+    negotiate -> code2 [style=invis];
+    negotiate -> code3 [style=invis];
+
+    // Other adapter examples
+    carplay [label="CarPlay Adapter:\n• Codecs: H264, HEVC (no VP8/VP9)\n• Templates: +TabBar, Alert, ActionSheet\n• Siri voice input\n• Negotiation same logic", shape=note, style="filled", fillcolor="#E8F5E9"];
+    smart_cluster [label="Smart Cluster Adapter:\n• Screen: 480x320\n• NO touch, NO keyboard\n• Rotary + Hardware keys ONLY\n• Safety-critical priority\n• Negotiation drops video/nav", shape=note, style="filled", fillcolor="#E8F5E9"];
+
+    vehicle -> carplay [style=invis];
+    vehicle -> smart_cluster [style=invis];
+}

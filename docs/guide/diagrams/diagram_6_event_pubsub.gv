@@ -1,0 +1,49 @@
+digraph event_pubsub {
+    rankdir=TB;
+    node [fontname="Segoe UI", fontsize=11];
+    edge [fontname="Segoe UI", fontsize=10];
+
+    // EventRouter
+    router [label="EventRouterImpl\nsrc/core/event_router.cpp\n• subscribers_: unordered_map<EventType, vector<Subscriber>>\n• mutex_ protects map\n• token_counter: atomic<uint64_t>", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00", penwidth=2];
+
+    // Subscriber struct
+    sub_struct [label="Subscriber struct\n{ uint64_t token;\n  EventHandler handler; }", shape=note, style="filled", fillcolor="#FFF9C4"];
+
+    // Subscribe flow
+    app1 [label="SessionManager\n(state changes)", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+    app2 [label="AuthManager\n(auth results)", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+    app3 [label="Demo App\n(UI updates)", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+    app4 [label="LoggingDiagnostics\n(diagnostic events)", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+
+    // Subscribe calls
+    app1 -> router [label="subscribe(EventType::SessionConnected,\n  [](Event*){...})\n→ returns token1", color="#1976D2"];
+    app2 -> router [label="subscribe(EventType::SessionError,\n  [](Event*){...})\n→ returns token2", color="#1976D2"];
+    app3 -> router [label="subscribe(EventType::TouchDown,\n  [](Event*){...})\n→ returns token3", color="#1976D2"];
+    app4 -> router [label="subscribe(EventType::AdapterError,\n  [](Event*){...})\n→ returns token4", color="#1976D2"];
+
+    // Publish flow
+    event_src [label="Event Source\n(e.g., SessionManager\nstate change)", shape=box, style="filled,rounded", fillcolor="#F3E5F5", color="#7B1FA2"];
+
+    router -> app1 [label="publish(SessionConnected)\n→ calls handler1\n(Exception isolated)", color="#1976D2", style=dashed];
+    router -> app2 [label="publish(SessionError)\n→ calls handler2\n(Exception isolated)", color="#1976D2", style=dashed];
+    router -> app3 [label="publish(TouchDown)\n→ calls handler3\n(Exception isolated)", color="#1976D2", style=dashed];
+    router -> app4 [label="publish(AdapterError)\n→ calls handler4\n(Exception isolated)", color="#1976D2", style=dashed];
+
+    // Async publish
+    threadpool [label="ThreadPool (4 workers)\ncommon::ThreadPool", shape=box, style="filled,rounded", fillcolor="#E8F5E9", color="#388E3C"];
+    router -> threadpool [label="publish_async(Event*)\n→ enqueue lambda", color="#388E3C", style=dotted];
+    threadpool -> app1 [label="background delivery", color="#388E3C", style=dotted];
+
+    // Unsubscribe
+    app1 -> router [label="unsubscribe(token1)\n→ O(1) removal", color="#1976D2", style=bold];
+
+    // Event Types (23)
+    events [label="23 EventType values:\n\nSession (5):\n  SessionCreated, SessionConnected,\n  SessionDisconnected, SessionError,\n  SessionCapabilityChanged\n\nInput (9):\n  TouchDown, TouchUp, TouchMove,\n  RotaryClockwise, RotaryCounterClockwise,\n  RotaryPress, KeyPress, KeyRelease,\n  VoiceCommand\n\nResource (6):\n  AudioFocusGained/Lost,\n  VideoFocusGained/Lost,\n  NavigationFocusGained/Lost\n\nConfig (2):\n  ConfigChanged, ProfileChanged\n\nAdapter (3):\n  AdapterLoaded, AdapterUnloaded,\n  AdapterError", shape=note, style="filled", fillcolor="#E8F5E9"];
+
+    // Key properties
+    props [label="Key Properties:\n• subscribe() returns uint64_t token\n• unsubscribe(token) - no handler comparison\n• Exception isolation: each handler in try/catch\n• Thread-safe: mutex protects subscriber map\n• Single subscriber per EventType (overwrites)\n  [Note: vector used but test shows overwrite]", shape=note, style="filled", fillcolor="#FFF9C4"];
+
+    router -> sub_struct [style=invis];
+    router -> events [style=invis];
+    router -> props [style=invis];
+}

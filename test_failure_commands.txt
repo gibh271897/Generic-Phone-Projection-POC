@@ -1,0 +1,15 @@
+create demo_vehicle_2
+start session
+status
+render video
+simulate connection_failure
+render audio
+send nav
+send media
+render video
+render audio
+send nav
+send media
+status
+disconnect
+quit

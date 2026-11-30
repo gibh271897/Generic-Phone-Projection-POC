@@ -1,0 +1,38 @@
+var classphone__projection_1_1ivi_1_1IVIUiRenderer =
+[
+    [ "IVITemplateType", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a8c43358be92b9efa1db07feaa8064221", [
+      [ "NavigationTemplate", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a8c43358be92b9efa1db07feaa8064221aa6f1df220d1f4dcc959e1e4674021d30", null ],
+      [ "MediaTemplate", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a8c43358be92b9efa1db07feaa8064221a106841b8678e8e3e2858d7097c61428f", null ],
+      [ "PhoneTemplate", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a8c43358be92b9efa1db07feaa8064221a025b589677367644caae57dcc73dbbc8", null ],
+      [ "ClimateTemplate", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a8c43358be92b9efa1db07feaa8064221abf224eb5af13093b9ba28b793d946708", null ],
+      [ "SettingsTemplate", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a8c43358be92b9efa1db07feaa8064221a7b5bb38681635de7c1d1478dc5c7984f", null ],
+      [ "HomeTemplate", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a8c43358be92b9efa1db07feaa8064221a0835abaaf6952fa00aa8a0d5cfa2fb2a", null ],
+      [ "AppLauncherTemplate", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a8c43358be92b9efa1db07feaa8064221ac29fe09f0daf57745f4e03d6be50f81b", null ],
+      [ "SplitScreenTemplate", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a8c43358be92b9efa1db07feaa8064221ab1f2b445d327302721d8c09ef5f304eb", null ],
+      [ "MessageTemplate", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a8c43358be92b9efa1db07feaa8064221a6bd8c53af5216a1824fc9a64aeb71b68", null ],
+      [ "SignInTemplate", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a8c43358be92b9efa1db07feaa8064221aa6d304170c44b86c19a2406e654ed3c7", null ],
+      [ "LongMessageTemplate", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a8c43358be92b9efa1db07feaa8064221ae64b4b11571d7ad481665b3357d2987d", null ],
+      [ "ListTemplate", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a8c43358be92b9efa1db07feaa8064221a0a9666e857fedf85312e44b81fc3ad74", null ],
+      [ "GridTemplate", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a8c43358be92b9efa1db07feaa8064221a316587a5f8a5abbd544488d5bbdb716c", null ],
+      [ "PaneTemplate", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a8c43358be92b9efa1db07feaa8064221a97337b565dc474c1ff26535156852d77", null ],
+      [ "SearchTemplate", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a8c43358be92b9efa1db07feaa8064221a98f6743c7544f1a0353f675642a01f03", null ],
+      [ "Custom", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a8c43358be92b9efa1db07feaa8064221a90589c47f06eb971d548591f23c285af", null ]
+    ] ],
+    [ "IVIUiRenderer", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a445fad05ce50b42cd9e68ffc3fabd360", null ],
+    [ "~IVIUiRenderer", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a1bfc5ee191504f76dfadccb469292196", null ],
+    [ "get_last_ivi_template_type", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a348b2e803440ea12f03e6c588c6df9a4", null ],
+    [ "get_last_template_payload", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#aab4caca23d0a461196260077cb40644f", null ],
+    [ "get_surface_size", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a6e25c031e0326d3bbc4411bccf13a7e9", null ],
+    [ "invalidate", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a11430bdbb86a9924fea57a05eae7c40e", null ],
+    [ "register_callback", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a995465539a7df6e85062c0ca8758f9ee", null ],
+    [ "render_template", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a4db2cc4e7f2b7115fd74dab060930304", null ],
+    [ "render_to_zone", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a6262a6728587c625f27bb91c02fee19e", null ],
+    [ "set_surface_size", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a39dbe3ec443ba9b1ee33b3936d2f5b5b", null ],
+    [ "last_ivi_template_type_", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#aa37e34e85a5d3a020248e54dc0332c2e", null ],
+    [ "last_template_payload_", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#abcef4dc4d7d7d83da7f4df61c7f658fb", null ],
+    [ "last_template_type_", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a9f93000150c0dbe393fad8945ee1b238", null ],
+    [ "surface_height_", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a21d83aac5c7c827d411543d755045806", null ],
+    [ "surface_width_", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a11fa18d953424d048cbd0ea0335ec8be", null ],
+    [ "template_callback_", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a915971324c7eb770aff03c7bfaaecf29", null ],
+    [ "zone_sizes_", "classphone__projection_1_1ivi_1_1IVIUiRenderer.html#a6edf2c52dcc506a765a7c4a8f32279f0", null ]
+];

@@ -1,0 +1,30 @@
+digraph phone_to_car {
+    rankdir=LR;
+    node [fontname="Segoe UI", fontsize=11];
+    edge [fontname="Segoe UI", fontsize=10];
+
+    // Styles
+    phone [label="📱 Phone\n(Android Auto / CarPlay)", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2", penwidth=2];
+    middleware [label="🏨 Middleware Core\n(ProjectionMiddlewareImpl)\n• SessionManager\n• LifecycleManager\n• EventRouter\n• ConfigManager\n• AuthManager\n• LoggingDiagnostics", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00", penwidth=2];
+    car [label="🚗 Car System\n(IVI / Smart Cluster)", shape=box, style="filled,rounded", fillcolor="#E8F5E9", color="#388E3C", penwidth=2];
+
+    adapter [label="🔌 Platform Adapter\n(IPlatformAdapter)\n• IConnectionManager\n• IResourceManager\n• IInputHandler\n• IUiRenderer\n• ICapabilityProvider", shape=box, style="filled,dashed", fillcolor="#F3E5F5", color="#7B1FA2", penwidth=1.5];
+
+    phone -> middleware [label="Projection Request\n(start_session, connect)", color="#1976D2", penwidth=2];
+    middleware -> adapter [label="Adapter API\n(5 interfaces)", color="#7B1FA2", penwidth=2];
+    adapter -> car [label="Transport\n(USB / BT / Ethernet / CAN)", color="#388E3C", penwidth=2];
+
+    // Feedback arrows
+    car -> adapter [label="Events / Resources\n(Input, Focus, UI)", color="#388E3C", style=dashed, penwidth=1.5];
+    adapter -> middleware [label="Callbacks / Events\n(Session, Resource, Input)", color="#7B1FA2", style=dashed, penwidth=1.5];
+    middleware -> phone [label="UI Templates / Audio\nNavigation / Status", color="#1976D2", style=dashed, penwidth=1.5];
+
+    // Legend
+    subgraph cluster_legend {
+        label="Legend";
+        style=invis;
+        l1 [label="Synchronous API Call", shape=plaintext];
+        l2 [label="Async Event/Callback", shape=plaintext];
+        l1 -> l2 [style=invis];
+    }
+}

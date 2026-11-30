@@ -1,0 +1,59 @@
+digraph resource_tokens {
+    rankdir=TB;
+    node [fontname="Segoe UI", fontsize=11];
+    edge [fontname="Segoe UI", fontsize=10];
+
+    // App
+    app [label="Application\n(e.g., Demo App)", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+
+    // Middleware Facade
+    mw [label="ProjectionMiddlewareImpl\nrequest_resource(type, session_id)\nrelease_resource(token)", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00"];
+
+    // Resource Manager
+    rm [label="IResourceManager\n(AndroidAutoResourceManager /\nIVIResourceManager /\nSmartClusterResourceManager)", shape=box, style="filled,rounded", fillcolor="#F3E5F5", color="#7B1FA2"];
+
+    // ResourceGrant
+    grant [label="ResourceGrant\n{ ResourceType type;\n  bool granted;\n  std::string token;\n  uint32_t timeout_ms; }", shape=note, style="filled", fillcolor="#FFF9C4"];
+
+    // Resource Types
+    types [label="5 ResourceType values:\n• AudioFocus\n• VideoSurface\n• NavigationFocus\n• InputFocus\n• SensorAccess", shape=note, style="filled", fillcolor="#E8F5E9"];
+
+    // Token generation
+    token_gen [label="Token Generation\nstatic atomic<uint64_t> counter\ntoken = \"res_\" + counter++\nOpaque string - caller doesn't parse", shape=note, style="filled", fillcolor="#E8F5E9"];
+
+    // Resource state map
+    state_map [label="resource_state_\nunordered_map<ResourceType, ResourceState>\n{ bool available;\n  std::string holder_session;\n  std::string grant_token;\n  uint32_t timeout_ms; }\nProtected by std::mutex", shape=note, style="filled", fillcolor="#FFF9C4"];
+
+    // Callback
+    callback [label="ResourceCallback\n(type, available)\nFired on grant + release\nRegistered via\nregister_resource_callback()", shape=note, style="filled", fillcolor="#FFF9C4"];
+
+    // Flow: Request
+    app -> mw [label="1. request_resource(\n  VideoSurface, session_123)", color="#1976D2", penwidth=2];
+    mw -> rm [label="2. request_resource(\n  VideoSurface, session_123)", color="#F57C00", penwidth=2];
+    rm -> grant [label="3. Create ResourceGrant\n  type=VideoSurface\n  granted=true\n  token=\"res_42\"\n  timeout=30000", color="#7B1FA2", style=dashed];
+    rm -> state_map [label="4. Update state:\n  available=false\n  holder=session_123\n  token=res_42", color="#7B1FA2", style=dashed];
+    rm -> callback [label="5. Fire callback:\n  VideoSurface, false", color="#7B1FA2", style=dashed];
+    grant -> mw [label="6. Return grant", color="#7B1FA2"];
+    mw -> app [label="7. Return grant to app", color="#1976D2"];
+
+    // Flow: Use resource
+    app -> app [label="App uses token \"res_42\"\nto render video\n(shows to user)", color="#1976D2", style=dotted];
+
+    // Flow: Release
+    app -> mw [label="8. release_resource(\n  \"res_42\")", color="#1976D2", penwidth=2];
+    mw -> rm [label="9. release_resource(\n  \"res_42\")", color="#F57C00", penwidth=2];
+    rm -> state_map [label="10. Update state:\n  available=true\n  holder=\"\"\n  token=\"\"", color="#7B1FA2", style=dashed];
+    rm -> callback [label="11. Fire callback:\n  VideoSurface, true", color="#7B1FA2", style=dashed];
+    rm -> mw [label="12. Result<void>", color="#7B1FA2"];
+    mw -> app [label="13. Result<void>", color="#1976D2"];
+
+    // Smart Cluster priority
+    sc_priority [label="SmartClusterResourceManager\nextends with:\nrequest_resource_with_priority(type, session, priority)\nPriority: SafetyCritical > High > Normal > Low\nPreempts lower priority holders", shape=box, style="filled,rounded", fillcolor="#C8E6C9", color="#388E3C"];
+    rm -> sc_priority [style=invis];
+
+    // Key properties
+    props [label="Key Properties:\n• Opaque token - no parsing needed\n• Token = \"res_\" + atomic counter\n• Thread-safe: mutex protects state map\n• Timeout support (auto-release)\n• Callbacks on grant + release\n• Smart Cluster: priority preemption", shape=note, style="filled", fillcolor="#FFF9C4"];
+
+    rm -> types [style=invis];
+    rm -> token_gen [style=invis];
+}

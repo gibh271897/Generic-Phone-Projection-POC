@@ -1,0 +1,26 @@
+var searchData=
+[
+  ['iauthenticationmanager_0',['IAuthenticationManager',['../classphone__projection_1_1core_1_1IAuthenticationManager.html',1,'phone_projection::core']]],
+  ['icapabilityprovider_1',['ICapabilityProvider',['../classphone__projection_1_1core_1_1ICapabilityProvider.html',1,'phone_projection::core']]],
+  ['iconfigurationmanager_2',['IConfigurationManager',['../classphone__projection_1_1core_1_1IConfigurationManager.html',1,'phone_projection::core']]],
+  ['iconnectionmanager_3',['IConnectionManager',['../classphone__projection_1_1core_1_1IConnectionManager.html',1,'phone_projection::core']]],
+  ['ierrorhandler_4',['IErrorHandler',['../classphone__projection_1_1core_1_1IErrorHandler.html',1,'phone_projection::core']]],
+  ['ieventrouter_5',['IEventRouter',['../classphone__projection_1_1core_1_1IEventRouter.html',1,'phone_projection::core']]],
+  ['iinputhandler_6',['IInputHandler',['../classphone__projection_1_1core_1_1IInputHandler.html',1,'phone_projection::core']]],
+  ['ilifecyclemanager_7',['ILifecycleManager',['../classphone__projection_1_1core_1_1ILifecycleManager.html',1,'phone_projection::core']]],
+  ['iloggingdiagnosticsmanager_8',['ILoggingDiagnosticsManager',['../classphone__projection_1_1core_1_1ILoggingDiagnosticsManager.html',1,'phone_projection::core']]],
+  ['inputhandlerbase_9',['InputHandlerBase',['../classphone__projection_1_1platform_1_1InputHandlerBase.html',1,'phone_projection::platform']]],
+  ['iplatformadapter_10',['IPlatformAdapter',['../classphone__projection_1_1core_1_1IPlatformAdapter.html',1,'phone_projection::core']]],
+  ['iprojectionmiddleware_11',['IProjectionMiddleware',['../classphone__projection_1_1core_1_1IProjectionMiddleware.html',1,'phone_projection::core']]],
+  ['iresourcemanager_12',['IResourceManager',['../classphone__projection_1_1core_1_1IResourceManager.html',1,'phone_projection::core']]],
+  ['is_5ferror_5fcode_5fenum_3c_20phone_5fprojection_3a_3acore_3a_3aerrorcode_20_3e_13',['is_error_code_enum&lt; phone_projection::core::ErrorCode &gt;',['../structstd_1_1is__error__code__enum_3_01phone__projection_1_1core_1_1ErrorCode_01_4.html',1,'std']]],
+  ['isessionmanager_14',['ISessionManager',['../classphone__projection_1_1core_1_1ISessionManager.html',1,'phone_projection::core']]],
+  ['itimedoperation_15',['ITimedOperation',['../classphone__projection_1_1core_1_1ITimedOperation.html',1,'phone_projection::core']]],
+  ['iuirenderer_16',['IUiRenderer',['../classphone__projection_1_1core_1_1IUiRenderer.html',1,'phone_projection::core']]],
+  ['iviadapter_17',['IVIAdapter',['../classphone__projection_1_1ivi_1_1IVIAdapter.html',1,'phone_projection::ivi']]],
+  ['ivicapabilityprovider_18',['IVICapabilityProvider',['../classphone__projection_1_1ivi_1_1IVICapabilityProvider.html',1,'phone_projection::ivi']]],
+  ['iviconnectionmanager_19',['IVIConnectionManager',['../classphone__projection_1_1ivi_1_1IVIConnectionManager.html',1,'phone_projection::ivi']]],
+  ['iviinputhandler_20',['IVIInputHandler',['../classphone__projection_1_1ivi_1_1IVIInputHandler.html',1,'phone_projection::ivi']]],
+  ['iviresourcemanager_21',['IVIResourceManager',['../classphone__projection_1_1ivi_1_1IVIResourceManager.html',1,'phone_projection::ivi']]],
+  ['iviuirenderer_22',['IVIUiRenderer',['../classphone__projection_1_1ivi_1_1IVIUiRenderer.html',1,'phone_projection::ivi']]]
+];

@@ -1,0 +1,128 @@
+Take your time on this task. Thoroughness and accuracy matter more than speed.
+
+I need a long, detailed, beginner-friendly PDF guide that explains this entire project from scratch.
+
+READER AND GOAL
+- The reader is NOT an IT person. They know a little C++ and have only a rough idea of "projection" (showing a phone's apps on a car's display).
+- After reading, they must be able to present the project to about 20 people in a formal setting, explain it in and out, and answer questions confidently.
+
+FILL IN
+- Project name: [phone-projection-middleware]
+- Author name for the cover: [gitesh]
+- Presentation length: [70 minuts]
+
+STEP 1: STUDY THE REPOSITORY FIRST (before writing anything)
+1. Read the real repository: directory tree, README, docs, every CMakeLists.txt, every header (.hpp) and source file, tests, config/JSON files, scripts. For a large repo, use subagents to read directories in parallel. Open the files; do not guess.
+2. Create docs/guide/FACT_SHEET.md. For every topic in the structure below, record the real file paths, class and function names, and what the code actually does. Write the guide ONLY from this fact sheet.
+3. If the code and my design notes disagree (for example the number of adapters, or what is implemented vs planned), tell me. Never hide it. Label anything you inferred as "Inference" and anything unclear as "Open question", and ask me instead of guessing.
+4. Do not change any source code. Only create files under docs/guide/.
+
+STYLE RULES
+- Plain English, short sentences, a friendly but formal tone suitable for a business presentation.
+- Every technical term gets a one-line plain definition the first time it appears. Never use a term before explaining it.
+- Every concept uses the same five-part box:
+  1. In one sentence
+  2. Real-world analogy (everyday and accurate; say where the analogy stops being true)
+  3. In this project (real file path and class/function name)
+  4. Why it matters (what goes wrong without it)
+  5. What to say when presenting (2-3 sentences the presenter can say aloud)
+- Use ONE running real-world story throughout: a person gets into a car, connects the phone, maps and music appear on the car screen, a call comes in, they disconnect. Suggested master analogy: a hotel, where guest = phone, hotel = car system, front desk = middleware, ID check = authentication, room key card = resource token, facilities list = capabilities, check-out = disconnect. Use a more accurate one if you find it, but stay consistent. Include a mapping table: Real-world thing | Project component.
+- Use universal everyday examples (coat-check ticket, parcel tracking number, universal travel adapter, restaurant kitchen).
+- No long code. Use short snippets (about 15 lines max) copied from the real repo, with the file path above and a plain-English line-by-line explanation below.
+
+REQUIRED STRUCTURE (keep this order; do not skip, merge or shorten any part)
+
+Front matter: cover page, "How to use this guide", clickable table of contents, a 30-second pitch and a 2-minute pitch of the whole project.
+
+PART 1: THE BIG PICTURE (no code)
+1.1 What projection is, with the running story
+1.2 The problem: every platform (Android Auto, CarPlay, etc.) works differently
+1.3 What this project is, what middleware means, what "API" means here, and WHY this API is used. Explain why it is built simulation-first (no real SDK) and what that gives us.
+1.4 Three or four easy use cases
+1.5 One-page "project at a glance" diagram
+
+PART 2: DESIGN PRINCIPLES (the "why")
+2.1 Modularity: what it means in this project, which modules, how they stay independent
+2.2 Platform abstraction
+2.3 Interface-driven design (explain what an interface is in C++: a class with pure virtual functions)
+2.4 Configuration-driven design
+2.5 Monadic error handling with Result<T>, throughout the code. Give this the most space. Explain the problem with exceptions, what Result<T> holds (a value or an error), how steps are chained (use the real function names), a side-by-side "with and without" example, and why predictability matters in a car. Check whether any exceptions are still used (for example, in event handlers) and state it honestly.
+2.6 Why these five interfaces only: what each covers and what would be missing without it. Say whether the reason comes from the repo's docs or is your inference.
+
+PART 3: ARCHITECTURE TOUR
+3.1 The four layers, with a diagram
+3.2 Application layer and the Middleware Facade
+3.3 Core middleware: every module (SessionManager, LifecycleManager, EventRouter, ConfigManager, ErrorHandler, AuthManager, LoggingDiagnostics) with the five-part box. Include the 9-state session diagram and explain each state using the running story.
+3.4 Platform abstraction layer: what the platform layer does. Explain what common.hpp is, what it contains and why it exists (read the file and report what is really in it).
+3.5 Platform base classes: what they provide vs what each adapter must supply
+3.6 The adapter class: what it does, what "implementing the 5 component interfaces" means, then each interface on its own with an analogy and a project example:
+    IConnectionManager (transport and protocol), IResourceManager (audio, video, input, navigation focus), IInputHandler (event translation), IUiRenderer (template rendering), ICapabilityProvider (capability declaration)
+3.7 Android Auto implementation: what is implemented, what is simulated, how the other adapters differ, and the exact steps to add a new platform
+
+PART 4: BUILDING BLOCKS
+Resource Tokens, Capability Negotiation (show a numeric example of intersection), Factory Functions (and the adapter registry or macro if it exists), Result<T>, Logger, UUID, Config (the data structures), Lifecycle Manager, Config Manager, Middleware Facade. Where a term was covered in Part 3, give a short recap with a page reference.
+
+PART 5: HOW IT BEHAVES AT RUN TIME
+5.1 Subscribing to events and event handling (subscribe, publish, unsubscribe, exception isolation)
+5.2 Resource management (who may use the screen, speakers and navigation focus; request and release; conflicts)
+5.3 How the different configurations work: the vehicle profile JSON vs platform-specific key-value config; how they are loaded, validated and used; a real JSON example explained field by field
+5.4 Runtime threading model: what a thread is in plain words, which threads exist (for example logging and authentication), how shared data is protected, the rules a developer must follow, and a diagram
+5.5 Error handling at run time: error code categories, callbacks, last-error tracking, reconnection
+
+PART 6: DATA FLOW, API TO API
+6.1 The master end-to-end flow, as a diagram plus a table: Step | Caller to callee | Function name | Input | Output | Plain meaning
+6.2 Scenario A: start up and connect
+6.3 Scenario B: start projecting (resource requests, tokens, UI rendering)
+6.4 Scenario C: the user touches the screen (input, translation, event routing, app handler)
+6.5 Scenario D: something goes wrong
+6.6 Scenario E: shutdown
+
+PART 7: ANDROID AUTO SDK INTEGRATION PLAN
+7.1 How real Android Auto works in simple terms. Keep it general, label it "general background", and do not invent protocol details.
+7.2 What is simulated today, what the real SDK would replace, and which files change and which never change
+7.3 The integration plan phases from the repo docs, plus a short "Status, limits and what may change" page. It must say that this design is a working baseline that may change once development starts, and that some design questions are still open.
+
+PART 8: BUILD SYSTEM AND TOOLCHAIN
+8.1 What "building" means (recipe to dish)
+8.2 CMake: what it does and why. Walk through the project's real CMakeLists.txt option by option (C++ standard, targets, dependencies fetched with FetchContent and what each one does, warning flags, Debug vs Release, tests). Explain why each configuration setting is needed.
+8.3 Ninja 1.11+: what it does and why it is used
+8.4 Compilers: what a compiler is, and what MSVC 14, GCC and Clang are, why the project supports several, and what the version numbers mean as used in this repo
+8.5 Step-by-step build and test commands for Windows (and Linux if the repo documents it). Include only commands you verified. If you could not run the build, say so plainly.
+
+PART 9: MINI C++ PRIMER FOR THIS PROJECT
+Only the concepts actually used (for example namespace, header vs source file, class, struct, enum class, interface, inheritance and override, template, smart pointers, lambdas and callbacks, threads and mutex, macros). One short paragraph plus one real snippet each.
+
+PART 10: PRESENTATION KIT
+10.1 A talk outline for the presentation length above, with timings, slide titles, speaker notes and which diagram to show on each slide
+10.2 A live demo or walk-through script if the repo has anything runnable
+10.3 The 15 most likely audience questions with short, honest answers (include what is not done yet, why simulation, how CarPlay would be added, why C++, what happens if the platform changes)
+10.4 A one-page cheat sheet and "5 things to remember"
+10.5 An A-Z glossary of every term used
+10.6 A coverage table: every term from the list below, with the page where it is explained
+
+TERMS THAT MUST ALL APPEAR IN THE COVERAGE TABLE
+Platform Abstraction, Interface-Driven, Configuration-Driven, monadic error handling, Resource Tokens, Capability Negotiation, Factory Functions, Result<T>, Logger, UUID, Config, Lifecycle Manager, Config Manager, Middleware Facade, CMake, Ninja, MSVC, GCC, Clang, CMake Configuration, Android Auto SDK Integration Plan, data flow API to API, modularity, platform layer, common.hpp, Core middleware, Android Auto implementation, Platform base classes, Subscribe to events, Event Handling, Resource Management, Configuration, Runtime Threading Model, adapter class, the 5 component interfaces, why this API is used, why these interfaces only, easy use cases.
+
+DIAGRAMS (all required, large, clearly labelled)
+1. Phone to car with middleware in the middle  2. Four-layer architecture  3. Map of the seven core modules  4. The 9-state session machine  5. Five interfaces implemented by the Android Auto adapter  6. Event publish/subscribe  7. Resource token request and release  8. Capability negotiation with example numbers  9. Threading model  10. A sequence diagram for each scenario in Part 6  11. Build pipeline (source, CMake, Ninja, compiler, program)  12. Analogy mapping diagram
+- Each diagram needs a title, a plain-English caption, and a one-line "how to read this".
+- Do NOT use ASCII art, box-drawing characters or emojis in the PDF. Produce real diagrams (Python/matplotlib or reportlab drawings, Graphviz, or Mermaid exported to SVG/PNG), using whatever works on this Windows machine. Tell me before installing anything. Keep the diagram sources in docs/guide/diagrams/.
+
+PDF FORMAT
+- A4, 11-12 pt body text, cover page, clickable table of contents, page numbers, running header.
+- Colour-coded callout boxes, used consistently: "In simple words", "Real-world example", "In our project", "Presenter tip", "Watch out".
+- Code in a monospaced font on a shaded background. Tables must never overflow the page. Number the figures.
+- About 50-70 pages. Do not pad, and do not cut required content.
+- Build it with a method that works on Windows. Save the content as separate section files and a build script in docs/guide/ so it can be regenerated. Build part by part, and check each part before moving on.
+- Output: docs/guide/Project_Understanding_Guide.pdf
+
+ACCURACY RULES
+- Every file, class and function name in the guide must exist in the repo. Verify with search before writing it.
+- Mark each feature as Implemented, Simulated, Planned or Not done.
+- Use the same names everywhere. Do not invent facts about the real Android Auto SDK or protocol.
+
+QUALITY CHECK BEFORE YOU FINISH
+1. Render every PDF page to an image and inspect it (if you can view images). Look for cut-off text, overflowing tables, unreadable diagrams, missing symbols, empty pages and orphan headings. Fix what you find.
+2. Confirm that every term in the coverage list appears, with a page number.
+3. Spot-check 15 code references against the repo.
+4. Report to me: the PDF path, the page count, the open questions and assumptions, and anything you could not verify. Then wait for my review.

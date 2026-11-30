@@ -1,0 +1,41 @@
+digraph scenario_C {
+    rankdir=TB;
+    node [fontname="Segoe UI", fontsize=11];
+    edge [fontname="Segoe UI", fontsize=10];
+
+    title [label="Scenario C: Link Loss During Projection\nsimulate_link_loss", shape=plaintext, fontsize=14, fontcolor="#C62828"];
+
+    app [label="App", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+    mw [label="Middleware\nFacade", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00"];
+    sm [label="SessionManager", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+    cm [label="ConnectionMgr", shape=box, style="filled,rounded", fillcolor="#E8F5E9", color="#388E3C"];
+    er [label="EventRouter", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00"];
+
+    // Normal flow first
+    app -> mw [label="1-13. Normal flow:\ncreate→connect→auth→project\n(Scenario A steps)", color="#1976D2", style=dashed];
+
+    // Projection active
+    app -> mw [label="14. render_video(...)\n→ works", color="#1976D2"];
+    app -> mw [label="15. send_input(Touch, ...)\n→ works", color="#1976D2"];
+
+    // Link loss injection
+    app -> mw [label="16. simulate_link_loss()\n(Middleware public API)", color="#C62828", penwidth=2, style=bold];
+    mw -> cm [label="17. simulate_link_loss()\n(Adapter specific)", color="#F57C00", penwidth=2, style=bold];
+    cm -> cm [label="18. Set state=Error\nFire state_callback(Error)", color="#C62828", style=dotted];
+    cm -> sm [label="19. state_callback(Error, code)\nProjecting→Error", color="#C62828", penwidth=2];
+    sm -> er [label="20. publish(SessionError)\nErrorCode=ConnectionLost", color="#C62828", style=dashed, penwidth=2];
+
+    // App tries to use session - BLOCKED
+    app -> mw [label="21. render_audio(...)\n→ BLOCKED", color="#C62828", style=bold];
+    app -> mw [label="22. send_nav(...)\n→ BLOCKED", color="#C62828", style=bold];
+    app -> mw [label="23. send_media(...)\n→ BLOCKED", color="#C62828", style=bold];
+    mw -> app [label="24. \"Session is in error state:\nConnectionLost\"", color="#C62828", penwidth=2];
+
+    // But quit/disconnect WORK
+    app -> mw [label="25. disconnect(session_id)\n→ WORKS (cleanup)", color="#7B1FA2", penwidth=2];
+    mw -> sm [label="26. disconnect()\nError→Disconnecting→Idle", color="#7B1FA2", penwidth=2];
+    sm -> er [label="27. publish(SessionDisconnected)", color="#7B1FA2", style=dashed];
+    mw -> app [label="28. \"Disconnected\"", color="#7B1FA2"];
+
+    notes [label="Key Points:\n• Link loss during Projecting\n  transitions Projecting→Error\n• All projection commands blocked\n• Only disconnect/quit work\n• Resources auto-released on\n  disconnect\n• Demo app session_error_ flag\n  gates all projection commands", shape=note, style="filled", fillcolor="#FFCCBC"];
+}

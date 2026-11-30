@@ -1,0 +1,9 @@
+var searchData=
+[
+  ['parse_5fconfig_0',['parse_config',['../classphone__projection_1_1core_1_1ConfigManagerImpl.html#a7ac12c35c75080af93e72d8cea8b9db2',1,'phone_projection::core::ConfigManagerImpl']]],
+  ['platformadapterbase_1',['PlatformAdapterBase',['../classphone__projection_1_1platform_1_1PlatformAdapterBase.html#ab32cb4201b93ce0c0e44f569ad23cbce',1,'phone_projection::platform::PlatformAdapterBase::PlatformAdapterBase()=default'],['../classphone__projection_1_1platform_1_1PlatformAdapterBase.html#aa67b3128ff5b6f5a7660db29aae1aaff',1,'phone_projection::platform::PlatformAdapterBase::PlatformAdapterBase(const PlatformAdapterBase &amp;)=delete'],['../classphone__projection_1_1platform_1_1PlatformAdapterBase.html#a45e46297885bbb6412b42930c233a497',1,'phone_projection::platform::PlatformAdapterBase::PlatformAdapterBase(PlatformAdapterBase &amp;&amp;)=delete']]],
+  ['projectionmiddlewareimpl_2',['ProjectionMiddlewareImpl',['../classphone__projection_1_1core_1_1ProjectionMiddlewareImpl.html#a57eee340a55c077c54cbe68009cf86b8',1,'phone_projection::core::ProjectionMiddlewareImpl']]],
+  ['publish_3',['publish',['../classphone__projection_1_1core_1_1IEventRouter.html#a5b14e31831752cdb36d4781707367099',1,'phone_projection::core::IEventRouter::publish()'],['../classphone__projection_1_1core_1_1EventRouterImpl.html#af0f90f3f56952c9406b660f0536d8f6b',1,'phone_projection::core::EventRouterImpl::publish()']]],
+  ['publish_5fasync_4',['publish_async',['../classphone__projection_1_1core_1_1IEventRouter.html#a9ee7db1bc804aba045809e00c47d942e',1,'phone_projection::core::IEventRouter::publish_async()'],['../classphone__projection_1_1core_1_1EventRouterImpl.html#ac806cec63744f9e6ab43b722e052b3cb',1,'phone_projection::core::EventRouterImpl::publish_async()']]],
+  ['push_5',['push',['../classphone__projection_1_1common_1_1ConcurrentQueue.html#aa79d8f677834b228565a8c919f392e32',1,'phone_projection::common::ConcurrentQueue']]]
+];

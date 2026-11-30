@@ -1,0 +1,63 @@
+digraph nine_state {
+    rankdir=LR;
+    node [fontname="Segoe UI", fontsize=11];
+    edge [fontname="Segoe UI", fontsize=10];
+
+    // States with colors
+    Idle [label="0 IDLE\n(Initial)", shape=box, style="filled,rounded", fillcolor="#E0E0E0", color="#757575"];
+    Discovering [label="1 DISCOVERING\n(Device scan)", shape=box, style="filled,rounded", fillcolor="#BBDEFB", color="#1976D2"];
+    Connecting [label="2 CONNECTING\n(Transport setup)", shape=box, style="filled,rounded", fillcolor="#BBDEFB", color="#1976D2"];
+    Connected [label="3 CONNECTED\n(Transport ready)", shape=box, style="filled,rounded", fillcolor="#FFF9C4", color="#FBC02D"];
+    Authenticating [label="4 AUTHENTICATING\n(PIN/Cert/OAuth)", shape=box, style="filled,rounded", fillcolor="#FFF9C4", color="#FBC02D"];
+    Ready [label="5 READY\n(Auth OK, caps done)", shape=box, style="filled,rounded", fillcolor="#C8E6C9", color="#388E3C"];
+    Projecting [label="6 PROJECTING\n(UI + Input active)", shape=box, style="filled,rounded", fillcolor="#A5D6A7", color="#2E7D32", penwidth=2];
+    Disconnecting [label="7 DISCONNECTING\n(Graceful shutdown)", shape=box, style="filled,rounded", fillcolor="#FFCCBC", color="#E65100"];
+    Error [label="8 ERROR\n(Recoverable)", shape=box, style="filled,rounded", fillcolor="#EF9A9A", color="#C62828", penwidth=2];
+
+    // Main flow edges
+    Idle -> Discovering [label="connect()", color="#1976D2", penwidth=2];
+    Discovering -> Connecting [label="device found", color="#1976D2", penwidth=2];
+    Connecting -> Connected [label="transport OK\nconnection_complete_cb", color="#1976D2", penwidth=2];
+    Connected -> Authenticating [label="start_authentication()\nauto after connect", color="#FBC02D", penwidth=2];
+    Authenticating -> Ready [label="complete_auth(true)\nPIN=\"1234\"", color="#388E3C", penwidth=2];
+    Ready -> Projecting [label="start_projection()\nauto after auth", color="#2E7D32", penwidth=2];
+
+    // Disconnect from any active state
+    Discovering -> Disconnecting [label="disconnect()", color="#E65100"];
+    Connecting -> Disconnecting [label="disconnect()", color="#E65100"];
+    Connected -> Disconnecting [label="disconnect()", color="#E65100"];
+    Authenticating -> Disconnecting [label="disconnect()", color="#E65100"];
+    Ready -> Disconnecting [label="disconnect()", color="#E65100"];
+    Projecting -> Disconnecting [label="disconnect()", color="#E65100"];
+    Disconnecting -> Idle [label="transport closed\nthreads stopped\nresources released", color="#E65100", penwidth=2];
+
+    // Reconnect from Error/Idle
+    Error -> Discovering [label="reconnect()\nor connect()", color="#7B1FA2", penwidth=2, style=bold];
+    Idle -> Discovering [label="connect()\n(after Error)", color="#7B1FA2", penwidth=2, style=bold];
+
+    // Failure transitions TO Error (from any state)
+    Discovering -> Error [label="conn failure\nlink loss\ntimeout", color="#C62828", style=dashed];
+    Connecting -> Error [label="conn failure\nlink loss\ntimeout", color="#C62828", style=dashed];
+    Connected -> Error [label="link loss", color="#C62828", style=dashed];
+    Authenticating -> Error [label="auth failure\ncomplete_auth(false)\ntimeout", color="#C62828", style=dashed];
+    Ready -> Error [label="link loss", color="#C62828", style=dashed];
+    Projecting -> Error [label="link loss\nauth failure\nsimulate_*", color="#C62828", style=dashed];
+
+    // Stop projection
+    Projecting -> Ready [label="stop_projection()", color="#388E3C"];
+
+    // Legend
+    subgraph cluster_legend {
+        label="Color Key";
+        style=invis;
+        normal [label="Normal Flow", shape=box, style="filled", fillcolor="#BBDEFB"];
+        success [label="Success Path", shape=box, style="filled", fillcolor="#C8E6C9"];
+        warning [label="Warning/Partial", shape=box, style="filled", fillcolor="#FFF9C4"];
+        error_state [label="Error State", shape=box, style="filled", fillcolor="#EF9A9A"];
+        disconnect [label="Disconnect", shape=box, style="filled", fillcolor="#FFCCBC"];
+        idle_state [label="Idle", shape=box, style="filled", fillcolor="#E0E0E0"];
+        solid [label="Solid = Main flow", shape=plaintext];
+        dashed [label="Dashed = Failure", shape=plaintext];
+        bold [label="Bold = Recovery", shape=plaintext];
+    }
+}

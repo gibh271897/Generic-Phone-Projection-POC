@@ -1,0 +1,40 @@
+digraph scenario_D {
+    rankdir=TB;
+    node [fontname="Segoe UI", fontsize=11];
+    edge [fontname="Segoe UI", fontsize=10];
+
+    title [label="Scenario D: Authentication Failure\nsimulate_auth_failure", shape=plaintext, fontsize=14, fontcolor="#C62828"];
+
+    app [label="App", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+    mw [label="Middleware\nFacade", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00"];
+    sm [label="SessionManager", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+    cm [label="ConnectionMgr", shape=box, style="filled,rounded", fillcolor="#E8F5E9", color="#388E3C"];
+    am [label="AuthManager", shape=box, style="filled,rounded", fillcolor="#F3E5F5", color="#7B1FA2"];
+    er [label="EventRouter", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00"];
+
+    // Normal flow to auth
+    app -> mw [label="1-10. Normal flow:\ncreate→connect→connected\n(Scenario A steps 1-10)", color="#1976D2", style=dashed];
+
+    // Auth starts
+    sm -> am [label="11. start_authentication()\nConnected→Authenticating", color="#7B1FA2"];
+
+    // Auth failure injection - demo app calls auth manager directly
+    app -> mw [label="12. simulate_auth_failure()\n(Demo app → AuthManager)", color="#C62828", penwidth=2, style=bold];
+    mw -> am [label="13. Direct AuthManager call\nwith AuthFailed state", color="#F57C00", penwidth=2, style=bold];
+    am -> am [label="14. Set AuthState=AuthFailed\nNotify callback", color="#C62828", style=dotted];
+    am -> sm [label="15. auth_callback(AuthFailed)\n→ complete_auth(false)", color="#C62828", penwidth=2];
+    sm -> sm [label="16. complete_auth(false)\nAuthenticating→Error\n(Allow from ANY state)", color="#C62828", penwidth=2];
+    sm -> er [label="17. publish(SessionError)\nErrorCode=AuthenticationFailed", color="#C62828", style=dashed, penwidth=2];
+
+    // App tries to use session - BLOCKED
+    app -> mw [label="18. render_video(...)\n→ BLOCKED", color="#C62828", style=bold];
+    app -> mw [label="19. send_input(...)\n→ BLOCKED", color="#C62828", style=bold];
+    mw -> app [label="20. \"Session is in error state:\nAuthenticationFailed\"", color="#C62828", penwidth=2];
+
+    // But quit/disconnect WORK
+    app -> mw [label="21. disconnect(session_id)\n→ WORKS (cleanup)", color="#7B1FA2", penwidth=2];
+    mw -> sm [label="22. disconnect()\nError→Disconnecting→Idle", color="#7B1FA2", penwidth=2];
+    sm -> er [label="23. publish(SessionDisconnected)", color="#7B1FA2", style=dashed];
+
+    notes [label="Key Points:\n• Auth failure can happen from\n  ANY state (fixed in SessionManager)\n• complete_auth(false) allows\n  Authenticating/Ready/Projecting→Error\n• Demo app calls AuthManager directly\n  for simulate_auth_failure\n• SessionError event published\n• session_error_ flag blocks all\n  projection commands", shape=note, style="filled", fillcolor="#FFCCBC"];
+}

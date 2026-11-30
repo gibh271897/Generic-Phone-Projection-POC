@@ -1,0 +1,10 @@
+start session
+status
+render video
+render audio
+send nav
+send media
+disconnect video
+disconnect audio
+stop session
+quit

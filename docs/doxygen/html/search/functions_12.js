@@ -1,0 +1,12 @@
+var searchData=
+[
+  ['uirendererbase_0',['UiRendererBase',['../classphone__projection_1_1platform_1_1UiRendererBase.html#a9587fe70f53bedf7a356a6c081f59f0e',1,'phone_projection::platform::UiRendererBase::UiRendererBase()=default'],['../classphone__projection_1_1platform_1_1UiRendererBase.html#a2dfd05ae13095f1e9902a87ba140968f',1,'phone_projection::platform::UiRendererBase::UiRendererBase(const UiRendererBase &amp;)=delete']]],
+  ['unload_5fadapter_1',['unload_adapter',['../classphone__projection_1_1core_1_1ILifecycleManager.html#ad679516e6ead7a7ba381f17bebade6c0',1,'phone_projection::core::ILifecycleManager::unload_adapter()'],['../classphone__projection_1_1core_1_1LifecycleManagerImpl.html#a3bbaabe54efa03df75d38cd46a423dc2',1,'phone_projection::core::LifecycleManagerImpl::unload_adapter()']]],
+  ['unsubscribe_2',['unsubscribe',['../classphone__projection_1_1core_1_1IEventRouter.html#a8098110663d24879b3f6b0652663353f',1,'phone_projection::core::IEventRouter::unsubscribe()'],['../classphone__projection_1_1core_1_1EventRouterImpl.html#abff1eab5906a101a46605a3275784735',1,'phone_projection::core::EventRouterImpl::unsubscribe()']]],
+  ['update_5fengine_5frpm_3',['update_engine_rpm',['../classphone__projection_1_1smart__cluster_1_1SmartClusterAdapter.html#a29caaeefc0602f17c2d523c362b8189a',1,'phone_projection::smart_cluster::SmartClusterAdapter']]],
+  ['update_5ffuel_5flevel_4',['update_fuel_level',['../classphone__projection_1_1smart__cluster_1_1SmartClusterAdapter.html#ac42c1137564ae7b14e93bd22f476e805',1,'phone_projection::smart_cluster::SmartClusterAdapter']]],
+  ['update_5fgauge_5fvalue_5',['update_gauge_value',['../classphone__projection_1_1smart__cluster_1_1SmartClusterUiRenderer.html#addb74d64d93538233dd245d5d4e21c47',1,'phone_projection::smart_cluster::SmartClusterUiRenderer']]],
+  ['update_5fnavigation_5farrow_6',['update_navigation_arrow',['../classphone__projection_1_1smart__cluster_1_1SmartClusterAdapter.html#a0f2ea08949b9d1587b4aa9f26956cffc',1,'phone_projection::smart_cluster::SmartClusterAdapter']]],
+  ['update_5fvehicle_5fspeed_7',['update_vehicle_speed',['../classphone__projection_1_1smart__cluster_1_1SmartClusterAdapter.html#a129520a35a38a51d968957e04f7d30e5',1,'phone_projection::smart_cluster::SmartClusterAdapter']]],
+  ['update_5fwarning_5flights_8',['update_warning_lights',['../classphone__projection_1_1smart__cluster_1_1SmartClusterAdapter.html#a8573ee3f30477037742827fa81ff1a68',1,'phone_projection::smart_cluster::SmartClusterAdapter']]]
+];

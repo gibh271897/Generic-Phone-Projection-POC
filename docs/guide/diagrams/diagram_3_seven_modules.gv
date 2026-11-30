@@ -1,0 +1,50 @@
+digraph seven_modules {
+    rankdir=LR;
+    node [fontname="Segoe UI", fontsize=11];
+    edge [fontname="Segoe UI", fontsize=10];
+
+    // Central Facade
+    facade [label="ProjectionMiddlewareImpl\n(Facade)", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00", penwidth=2];
+
+    // 7 Modules
+    sm [label="SessionManager\nsrc/core/session_manager.cpp\n420 lines\n• 9-state lifecycle\n• Capability negotiation\n• Reconnection logic\n• State callbacks → EventRouter", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+
+    lm [label="LifecycleManager\nsrc/core/lifecycle_manager.cpp\n220 lines\n• AdapterFactory integration\n• Explicit adapter registration\n• Component access (5 getters)\n• load/unload/set_active_adapter()", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+
+    er [label="EventRouter\nsrc/core/event_router.cpp\n180 lines\n• Token-based pub/sub\n• uint64_t subscribe()\n• unsubscribe(token)\n• Exception isolation\n• Async publish via ThreadPool", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+
+    cm [label="ConfigManager\nsrc/core/config_manager.cpp\n160 lines\n• JSON → VehicleProfile\n• Platform configs (string map)\n• Active profile tracking\n• Config/Profile change callbacks", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+
+    am [label="AuthManager\nsrc/core/auth_manager.cpp\n280 lines\n• PIN/Cert/OAuth/Custom\n• AuthState enum (4 states)\n• Async simulation thread (~500ms)\n• Hardcoded PIN \"1234\" (sim only)", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+
+    ldm [label="LoggingDiagnostics\nsrc/core/logging_diagnostics.cpp\n350 lines\n• Async logging (queue + thread)\n• Rotation (size + count)\n• JSON structured logs\n• Metrics: Counter/Gauge/Histogram\n• Export to JSON\n• Thread join OUTSIDE mutex", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+
+    eh [label="ErrorHandler\nsrc/core/error_handler.cpp\n• Error callback registry\n• Last error tracking\n• ErrorCode categories (6 ranges)\n• Context + message capture", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+
+    // Common utilities
+    common [label="Common Utilities\ninclude/common/common.hpp\nsrc/common/common.cpp\n• Logger (singleton, fmt)\n• UUID v4 generation\n• ISO8601 / ms timestamps\n• ConcurrentQueue<T>\n• ThreadPool (4 workers)\n• ScopedTimer (RAII µs)\n• JsonConfig (typed wrapper)", shape=box, style="filled,rounded", fillcolor="#F3E5F5", color="#7B1FA2"];
+
+    // Connections from facade to modules
+    facade -> sm [label="create/connect/\ndisconnect/reconnect\nstart_auth/complete_auth\nstart/stop_projection", color="#1976D2"];
+    facade -> lm [label="load_adapter()\nget_connection_mgr()\nget_resource_mgr()\nget_input_handler()\nget_ui_renderer()\nget_capability_provider()", color="#1976D2"];
+    facade -> er [label="subscribe()\npublish()\npublish_async()", color="#1976D2"];
+    facade -> cm [label="load_config()\nget_vehicle_profile()\nget_platform_config()", color="#1976D2"];
+    facade -> am [label="start_authentication()\ncomplete_authentication()", color="#1976D2"];
+    facade -> ldm [label="log()\nexport_diagnostics()\nmetrics", color="#1976D2"];
+    facade -> eh [label="register_callback()\nget_last_error()", color="#1976D2"];
+
+    // All modules use Common
+    sm -> common [style=dashed, color="#7B1FA2"];
+    lm -> common [style=dashed, color="#7B1FA2"];
+    er -> common [style=dashed, color="#7B1FA2"];
+    cm -> common [style=dashed, color="#7B1FA2"];
+    am -> common [style=dashed, color="#7B1FA2"];
+    ldm -> common [style=dashed, color="#7B1FA2"];
+    eh -> common [style=dashed, color="#7B1FA2"];
+
+    // Key internal connections
+    sm -> er [label="state_change →\npublish(SessionEvent)", color="#1976D2", style=bold];
+    lm -> sm [label="set_connection_mgr_provider\nset_auth_mgr_provider", color="#1976D2", style=bold];
+    am -> er [label="auth_result →\npublish(SessionEvent)", color="#1976D2", style=bold];
+    ldm -> er [label="diagnostic_event →\npublish()", color="#1976D2", style=bold];
+}

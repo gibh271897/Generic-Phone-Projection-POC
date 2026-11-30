@@ -1,0 +1,46 @@
+digraph scenario_A {
+    rankdir=TB;
+    node [fontname="Segoe UI", fontsize=11];
+    edge [fontname="Segoe UI", fontsize=10];
+
+    // Title
+    title [label="Scenario A: Normal Session Lifecycle\nCreate → Connect → Auth → Project → Disconnect", shape=plaintext, fontsize=14, fontcolor="#1976D2"];
+
+    // Participants
+    app [label="App", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+    mw [label="Middleware\nFacade", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00"];
+    sm [label="SessionManager", shape=box, style="filled,rounded", fillcolor="#E3F2FD", color="#1976D2"];
+    cm [label="ConnectionMgr", shape=box, style="filled,rounded", fillcolor="#E8F5E9", color="#388E3C"];
+    am [label="AuthManager", shape=box, style="filled,rounded", fillcolor="#F3E5F5", color="#7B1FA2"];
+    er [label="EventRouter", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00"];
+
+    // Sequence
+    app -> mw [label="1. create_session(profile)\n→ session_id", color="#1976D2"];
+    mw -> sm [label="2. create_session()\n→ Idle state", color="#F57C00"];
+    sm -> er [label="3. publish(SessionCreated)", color="#1976D2", style=dashed];
+
+    app -> mw [label="4. connect(session_id)", color="#1976D2"];
+    mw -> sm [label="5. connect()\nIdle→Discovering→Connecting", color="#F57C00"];
+    sm -> cm [label="6. connect(profile)\n→ async handshake", color="#1976D2"];
+    cm -> cm [label="7. [thread] handshake\n~200ms simulation", color="#388E3C", style=dotted];
+    cm -> sm [label="8. connection_complete_cb(caps)\nConnecting→Connected", color="#388E3C"];
+    sm -> sm [label="9. negotiate_capabilities()\nvehicle ∩ phone", color="#1976D2"];
+    sm -> er [label="10. publish(SessionConnected)", color="#1976D2", style=dashed];
+    sm -> am [label="11. start_authentication()\nConnected→Authenticating", color="#7B1FA2"];
+    am -> am [label="12. [thread] PIN verify\n~500ms simulation", color="#7B1FA2", style=dotted];
+    am -> sm [label="13. complete_auth(true)\nAuthenticating→Ready→Projecting", color="#7B1FA2"];
+    sm -> er [label="14. publish(SessionCapabilityChanged)\npublish(SessionConnected→Projecting)", color="#7B1FA2", style=dashed];
+
+    app -> mw [label="15. request_resource(VideoSurface)\n→ grant token", color="#1976D2"];
+    app -> mw [label="16. render_template(Nav, {...})", color="#1976D2"];
+    app -> mw [label="17. send_input(TouchDown, ...)", color="#1976D2"];
+
+    app -> mw [label="18. disconnect(session_id)", color="#1976D2"];
+    mw -> sm [label="19. disconnect()\nProjecting→Disconnecting", color="#F57C00"];
+    sm -> cm [label="20. disconnect()", color="#1976D2"];
+    cm -> sm [label="21. state_callback(Disconnected)\nDisconnecting→Idle", color="#388E3C"];
+    sm -> er [label="22. publish(SessionDisconnected)", color="#1976D2", style=dashed];
+
+    // Key states
+    states [label="State Transitions:\nIdle → Discovering → Connecting → Connected\n→ Authenticating → Ready → Projecting\n→ Disconnecting → Idle", shape=note, style="filled", fillcolor="#FFF9C4"];
+}

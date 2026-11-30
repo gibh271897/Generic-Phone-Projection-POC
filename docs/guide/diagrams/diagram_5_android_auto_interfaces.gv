@@ -1,0 +1,58 @@
+digraph android_auto_interfaces {
+    rankdir=TB;
+    node [fontname="Segoe UI", fontsize=11];
+    edge [fontname="Segoe UI", fontsize=10];
+
+    // Adapter class
+    adapter [label="AndroidAutoAdapter\n(include/android_auto/android_auto_adapter.hpp)\n~800 lines - ALL 5 components INLINE", shape=box, style="filled,rounded", fillcolor="#E8F5E9", color="#388E3C", penwidth=2];
+
+    // 5 Interfaces (from platform layer)
+    icm [label="IConnectionManager\ninclude/platform/connection_manager.hpp\n• State: Disconnected/Connecting/Connected/Disconnecting/Error\n• connect(profile), disconnect(), send_data()\n• register_callback(state_cb)\n• register_connection_complete_cb(caps_cb)\n• register_data_cb(data_cb)", shape=box, style="filled,rounded", fillcolor="#E1BEE7", color="#7B1FA2"];
+
+    irm [label="IResourceManager\ninclude/platform/resource_manager.hpp\n• ResourceType: AudioFocus, VideoSurface, NavigationFocus, InputFocus, SensorAccess\n• request_resource(type, session_id) → ResourceGrant{token}\n• release_resource(token)\n• is_resource_available(type)\n• register_resource_cb(cb)", shape=box, style="filled,rounded", fillcolor="#E1BEE7", color="#7B1FA2"];
+
+    iih [label="IInputHandler\ninclude/platform/input_handler.hpp\n• InputType: Touch, Rotary, Keyboard, Voice, HardwareKey\n• send_input(event)\n• set_focus(focused)\n• add_supported_type(type)\n• register_input_cb(cb)\n• notify_input_received(event) // sim helper", shape=box, style="filled,rounded", fillcolor="#E1BEE7", color="#7B1FA2"];
+
+    iur [label="IUiRenderer\ninclude/platform/ui_renderer.hpp\n• TemplateType: 10 types (Nav, Media, List, Grid, Pane, Message, SignIn, LongMsg, Search, TabBar)\n• render_template(type, json_payload)\n• invalidate()\n• set_surface_size(w,h)\n• register_template_cb(cb)\n• notify_template_change(type, payload) // sim helper", shape=box, style="filled,rounded", fillcolor="#E1BEE7", color="#7B1FA2"];
+
+    icp [label="ICapabilityProvider\ninclude/platform/capability_provider.hpp\n• negotiate_capabilities(requested) → intersection\n• Boolean: requested && supported\n• Numeric: min(requested, supported)\n• Codecs/Templates: set intersection\n• supports(name) → bool\n• set_capabilities(caps) // for init", shape=box, style="filled,rounded", fillcolor="#E1BEE7", color="#7B1FA2"];
+
+    // Android Auto specific implementations
+    aa_cm [label="AndroidAutoConnectionManager\n• USB / Bluetooth simulation\n• Async handshake thread (~200ms)\n• Protocol handshake simulation\n• Capability exchange\n• State machine with atomic", shape=box, style="filled,rounded", fillcolor="#C8E6C9", color="#388E3C"];
+
+    aa_rm [label="AndroidAutoResourceManager\n• Inherits ResourceManagerBase\n• All 4 resource types supported\n• Token: \"res_\" + atomic counter\n• Simulated grant/release", shape=box, style="filled,rounded", fillcolor="#C8E6C9", color="#388E3C"];
+
+    aa_ih [label="AndroidAutoInputHandler\n• Touch, Rotary, Keyboard, Voice, HardwareKey\n• Simulation methods:\n  - simulate_touch(x,y,action)\n  - simulate_rotary(dir)\n  - simulate_key(key,action)\n  - simulate_voice(text)", shape=box, style="filled,rounded", fillcolor="#C8E6C9", color="#388E3C"];
+
+    aa_ur [label="AndroidAutoUiRenderer\n• 9 template types (AA standard)\n• Surface size tracking\n• Last template tracking\n• JSON payload rendering", shape=box, style="filled,rounded", fillcolor="#C8E6C9", color="#388E3C"];
+
+    aa_cp [label="AndroidAutoCapabilityProvider\n• 9 templates: Nav, Media, List, Grid, Pane, Message, SignIn, LongMsg, Search\n• 3 codecs: H264, VP8, VP9\n• All 5 input types: Touch, Rotary, Keyboard, Voice, HardwareKey\n• Video: 1920x1080 max\n• Audio: on, Navigation: on", shape=box, style="filled,rounded", fillcolor="#C8E6C9", color="#388E3C"];
+
+    // Adapter -> Interface edges
+    adapter -> icm [label="get_connection_manager()", color="#388E3C", penwidth=2];
+    adapter -> irm [label="get_resource_manager()", color="#388E3C", penwidth=2];
+    adapter -> iih [label="get_input_handler()", color="#388E3C", penwidth=2];
+    adapter -> iur [label="get_ui_renderer()", color="#388E3C", penwidth=2];
+    adapter -> icp [label="get_capability_provider()", color="#388E3C", penwidth=2];
+
+    // Interface -> Implementation edges (implements)
+    icm -> aa_cm [label="implements", color="#388E3C", style=dashed, penwidth=1.5];
+    irm -> aa_rm [label="implements", color="#388E3C", style=dashed, penwidth=1.5];
+    iih -> aa_ih [label="implements", color="#388E3C", style=dashed, penwidth=1.5];
+    iur -> aa_ur [label="implements", color="#388E3C", style=dashed, penwidth=1.5];
+    icp -> aa_cp [label="implements", color="#388E3C", style=dashed, penwidth=1.5];
+
+    // Factory registration
+    factory [label="AdapterFactory::instance()\nREGISTER_ADAPTER(AndroidAutoAdapter, android_auto)\nregister_android_auto_adapter()", shape=box, style="filled,rounded", fillcolor="#FFF3E0", color="#F57C00"];
+    adapter -> factory [label="static registration", color="#F57C00", style=dotted, penwidth=1.5];
+
+    // Legend
+    subgraph cluster_legend {
+        label="Legend";
+        style=invis;
+        iface [label="Platform Interface\n(Pure Virtual)", shape=box, style="filled", fillcolor="#E1BEE7"];
+        impl [label="Android Auto\nImplementation", shape=box, style="filled", fillcolor="#C8E6C9"];
+        adapter_box [label="Adapter Class\n(Factory Entry)", shape=box, style="filled", fillcolor="#E8F5E9"];
+        factory_box [label="Factory\nRegistration", shape=box, style="filled", fillcolor="#FFF3E0"];
+    }
+}

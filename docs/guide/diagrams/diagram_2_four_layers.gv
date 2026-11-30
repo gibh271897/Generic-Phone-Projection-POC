@@ -1,0 +1,108 @@
+digraph four_layers {
+    rankdir=TB;
+    node [fontname="Segoe UI", fontsize=11];
+    edge [fontname="Segoe UI", fontsize=10];
+
+    // Layer 1: Application
+    subgraph cluster_app {
+        label="Layer 1: Application Layer";
+        style=filled;
+        fillcolor="#E3F2FD";
+        color="#1976D2";
+        penwidth=2;
+
+        demo_app [label="Demo App\n(examples/demo_app.cpp)", shape=box, style="filled,rounded", fillcolor="#BBDEFB"];
+        nav_app [label="Navigation App", shape=box, style="filled,rounded", fillcolor="#BBDEFB"];
+        media_app [label="Media App", shape=box, style="filled,rounded", fillcolor="#BBDEFB"];
+        phone_app [label="Phone App", shape=box, style="filled,rounded", fillcolor="#BBDEFB"];
+    }
+
+    // Layer 2: Middleware Core
+    subgraph cluster_mw {
+        label="Layer 2: Middleware Core Layer";
+        style=filled;
+        fillcolor="#FFF3E0";
+        color="#F57C00";
+        penwidth=2;
+
+        mw_facade [label="IProjectionMiddleware\n(ProjectionMiddlewareImpl)\nFacade: single entry point", shape=box, style="filled,rounded", fillcolor="#FFE0B2"];
+
+        sm [label="ISessionManager\n9-state lifecycle\nCapability negotiation", shape=box, style="filled,rounded", fillcolor="#FFE0B2"];
+        lm [label="ILifecycleManager\nAdapter loading\nComponent access", shape=box, style="filled,rounded", fillcolor="#FFE0B2"];
+        er [label="IEventRouter\nToken-based pub/sub\n23 event types", shape=box, style="filled,rounded", fillcolor="#FFE0B2"];
+        cm [label="IConfigurationManager\nJSON vehicle profiles\nPlatform configs", shape=box, style="filled,rounded", fillcolor="#FFE0B2"];
+        am [label="IAuthenticationManager\nPIN/Cert/OAuth\nAsync simulation", shape=box, style="filled,rounded", fillcolor="#FFE0B2"];
+        ldm [label="ILoggingDiagnosticsManager\nAsync logging\nRotation + Metrics", shape=box, style="filled,rounded", fillcolor="#FFE0B2"];
+        eh [label="IErrorHandler\nStructured error codes\nCallbacks", shape=box, style="filled,rounded", fillcolor="#FFE0B2"];
+    }
+
+    // Layer 3: Platform Abstraction
+    subgraph cluster_platform {
+        label="Layer 3: Platform Abstraction Layer (Pure Virtual Interfaces)";
+        style=filled;
+        fillcolor="#F3E5F5";
+        color="#7B1FA2";
+        penwidth=2;
+
+        icm [label="IConnectionManager\nTransport state\nAsync callbacks", shape=box, style="filled,rounded", fillcolor="#E1BEE7"];
+        irm [label="IResourceManager\n5 resource types\nToken grants", shape=box, style="filled,rounded", fillcolor="#E1BEE7"];
+        iih [label="IInputHandler\n5 input types\nFocus management", shape=box, style="filled,rounded", fillcolor="#E1BEE7"];
+        iur [label="IUiRenderer\n10 templates\nSurface management", shape=box, style="filled,rounded", fillcolor="#E1BEE7"];
+        icp [label="ICapabilityProvider\nIntersection logic\n9 templates + codecs", shape=box, style="filled,rounded", fillcolor="#E1BEE7"];
+        ipa [label="IPlatformAdapter\nFactory + Registry\n5 component getters", shape=box, style="filled,rounded", fillcolor="#CE93D8"];
+    }
+
+    // Layer 4: Platform Adapters
+    subgraph cluster_adapters {
+        label="Layer 4: Platform Adapter Layer";
+        style=filled;
+        fillcolor="#E8F5E9";
+        color="#388E3C";
+        penwidth=2;
+
+        aa [label="AndroidAutoAdapter\nHeader-only\n~800 lines\nAll 5 inline", shape=box, style="filled,rounded", fillcolor="#C8E6C9"];
+        cp [label="CarPlayAdapter\nHeader-only mock\niAP2 + Siri", shape=box, style="filled,rounded", fillcolor="#C8E6C9"];
+        ivi [label="IVIAdapter\n.hpp + .cpp\nMulti-zone (3)\nLazy init", shape=box, style="filled,rounded", fillcolor="#C8E6C9"];
+        sc [label="SmartClusterAdapter\n.hpp + .cpp\nCAN/Ethernet\nPriority preempt", shape=box, style="filled,rounded", fillcolor="#C8E6C9"];
+    }
+
+    // Edges between layers
+    demo_app -> mw_facade [label="IProjectionMiddleware", color="#1976D2", penwidth=2];
+    nav_app -> mw_facade [style=invis];
+    media_app -> mw_facade [style=invis];
+    phone_app -> mw_facade [style=invis];
+
+    mw_facade -> sm [style=invis];
+    mw_facade -> lm [style=invis];
+    mw_facade -> er [style=invis];
+    mw_facade -> cm [style=invis];
+    mw_facade -> am [style=invis];
+    mw_facade -> ldm [style=invis];
+    mw_facade -> eh [style=invis];
+
+    sm -> icm [style=invis];
+    lm -> ipa [style=invis];
+    er -> icm [style=invis];
+
+    ipa -> icm [label="get_connection_manager()", color="#7B1FA2", penwidth=1.5];
+    ipa -> irm [label="get_resource_manager()", color="#7B1FA2", penwidth=1.5];
+    ipa -> iih [label="get_input_handler()", color="#7B1FA2", penwidth=1.5];
+    ipa -> iur [label="get_ui_renderer()", color="#7B1FA2", penwidth=1.5];
+    ipa -> icp [label="get_capability_provider()", color="#7B1FA2", penwidth=1.5];
+
+    aa -> icm [style=invis];
+    aa -> irm [style=invis];
+    aa -> iih [style=invis];
+    aa -> iur [style=invis];
+    aa -> icp [style=invis];
+
+    aa -> icm [label="implements", color="#388E3C", style=dashed, penwidth=1];
+    aa -> irm [label="implements", color="#388E3C", style=dashed, penwidth=1];
+    aa -> iih [label="implements", color="#388E3C", style=dashed, penwidth=1];
+    aa -> iur [label="implements", color="#388E3C", style=dashed, penwidth=1];
+    aa -> icp [label="implements", color="#388E3C", style=dashed, penwidth=1];
+
+    cp -> icm [style=invis];
+    ivi -> icm [style=invis];
+    sc -> icm [style=invis];
+}
