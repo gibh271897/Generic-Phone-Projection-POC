@@ -1,5 +1,6 @@
 start session
 status
+<<<<<<< HEAD
 render video
 render audio
 send nav
@@ -7,4 +8,14 @@ send media
 disconnect video
 disconnect audio
 stop session
+=======
+send nav
+send media
+send input
+render video
+render audio
+disconnect video
+disconnect audio
+disconnect session
+>>>>>>> main
 quit

@@ -99,6 +99,7 @@ private:
 // Utility Functions
 // ============================================================================
 
+<<<<<<< HEAD
 /** Generate a UUID for connectin */
 std::string generate_uuid();
 
@@ -109,6 +110,18 @@ std::string get_timestamp_iso8601();
 int64_t get_timestamp_ms();
 
 /** Sleep for specified duration will not be using this now */
+=======
+/** Generate a UUID for connection */
+std::string generate_uuid();
+
+/** Get current timestamp as ISO 8601 string */
+std::string get_timestamp_iso8601();
+
+/** Get current timestamp as milliseconds since epoch */
+int64_t get_timestamp_ms();
+
+/** Sleep for specified duration */
+>>>>>>> main
 void sleep_for(std::chrono::milliseconds duration);
 
 /** Thread-safe queue for producer/consumer */

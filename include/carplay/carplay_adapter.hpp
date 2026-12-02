@@ -19,6 +19,10 @@
 #include <memory>
 #include <thread>
 #include <atomic>
+<<<<<<< HEAD
+=======
+#include <algorithm>
+>>>>>>> main
 
 namespace phone_projection {
 namespace carplay {
@@ -32,6 +36,7 @@ using core::Result;
  */
 class CarPlayConnectionManager : public platform::ConnectionManagerBase {
 public:
+<<<<<<< HEAD
     CarPlayConnectionManager() = default;
     ~CarPlayConnectionManager() override {
         if (simulation_thread_.joinable()) {
@@ -151,12 +156,31 @@ private:
 
         PP_LOG_INFO("CP Connection: Simulation stopped");
     }
+=======
+    CarPlayConnectionManager();
+    ~CarPlayConnectionManager() override;
+
+    Result<void> connect(const core::VehicleProfile& profile) override;
+    Result<void> disconnect() override;
+    Result<void> send_data(const std::vector<uint8_t>& data) override;
+
+    // Failure simulation methods
+    Result<void> simulate_connection_failure(core::ErrorCode error) override;
+    Result<void> simulate_link_loss() override;
+
+protected:
+    std::optional<core::Capabilities> on_connection_established() override;
+
+private:
+    void run_connection_simulation();
+>>>>>>> main
 
     core::VehicleProfile current_profile_;
     std::thread simulation_thread_;
     std::mutex simulation_mutex_;
     std::condition_variable simulation_cv_;
     std::atomic<bool> stop_simulation_{true};
+<<<<<<< HEAD
 
 public:
     // Failure simulation methods
@@ -188,6 +212,9 @@ public:
         PP_LOG_WARN("CP Connection: Link lost");
         return Result<void>();
     }
+=======
+    core::Capabilities negotiated_;
+>>>>>>> main
 };
 
 /**
@@ -197,6 +224,7 @@ public:
  */
 class CarPlayResourceManager : public platform::ResourceManagerBase {
 public:
+<<<<<<< HEAD
     CarPlayResourceManager() {
         // CarPlay supports all standard resources
         resource_state_[ResourceType::AudioFocus] = {false, "", ""};
@@ -227,6 +255,12 @@ public:
         }
         return ResourceManagerBase::request_resource(type, session_id);
     }
+=======
+    CarPlayResourceManager();
+    ~CarPlayResourceManager() override;
+
+    Result<core::IResourceManager::ResourceGrant> request_resource(core::IResourceManager::ResourceType type, const std::string& session_id) override;
+>>>>>>> main
 };
 
 /**
@@ -237,6 +271,7 @@ public:
  */
 class CarPlayInputHandler : public platform::InputHandlerBase {
 public:
+<<<<<<< HEAD
     CarPlayInputHandler() {
         // CarPlay supports touch, rotary (iDrive), voice (Siri), hardware keys
         add_supported_type(InputType::Touch);
@@ -281,6 +316,19 @@ public:
         core::VoiceEvent event(transcript, confidence, is_final, session_id);
         notify_input_received(event);
     }
+=======
+    CarPlayInputHandler();
+    ~CarPlayInputHandler() override;
+
+    Result<void> send_input(const core::Event& event) override;
+    Result<void> set_focus(bool focused) override;
+
+    // Simulate receiving input from CarPlay (for testing)
+    void simulate_touch(float x, float y, core::TouchEvent::Action action, const std::string& session_id);
+    void simulate_rotary(core::RotaryEvent::Action action, int32_t steps, const std::string& session_id);
+    void simulate_key(uint32_t key_code, core::KeyEvent::Action action, const std::string& session_id);
+    void simulate_siri(const std::string& transcript, float confidence, bool is_final, const std::string& session_id);
+>>>>>>> main
 };
 
 /**
@@ -291,6 +339,7 @@ public:
  */
 class CarPlayUiRenderer : public platform::UiRendererBase {
 public:
+<<<<<<< HEAD
     CarPlayUiRenderer() {
         surface_width_ = 800;
         surface_height_ = 480;
@@ -321,6 +370,19 @@ public:
 
 private:
     TemplateType last_template_type_ = TemplateType::Custom;
+=======
+    CarPlayUiRenderer();
+    ~CarPlayUiRenderer() override;
+
+    Result<void> render_template(core::IUiRenderer::TemplateType type, const std::string& json_payload) override;
+    Result<void> invalidate() override;
+
+    core::IUiRenderer::TemplateType get_last_template_type() const;
+    const std::string& get_last_template_payload() const;
+
+private:
+    core::IUiRenderer::TemplateType last_template_type_ = core::IUiRenderer::TemplateType::Custom;
+>>>>>>> main
     std::string last_template_payload_;
 };
 
@@ -331,6 +393,7 @@ private:
  */
 class CarPlayCapabilityProvider : public platform::CapabilityProviderBase {
 public:
+<<<<<<< HEAD
     CarPlayCapabilityProvider() {
         capabilities_.supports_touch = true;
         capabilities_.supports_rotary = true;  // iDrive knob
@@ -360,6 +423,12 @@ public:
     const core::Capabilities& get_capabilities() const override {
         return capabilities_;
     }
+=======
+    CarPlayCapabilityProvider();
+    ~CarPlayCapabilityProvider() override;
+
+    const core::Capabilities& get_capabilities() const override;
+>>>>>>> main
 };
 
 /**
@@ -369,6 +438,7 @@ public:
  */
 class CarPlayAdapter : public platform::PlatformAdapterBase {
 public:
+<<<<<<< HEAD
     CarPlayAdapter() {
         metadata_.name = "carplay";
         metadata_.version = "1.0.0";
@@ -415,6 +485,13 @@ public:
         }
         return Result<void>();
     }
+=======
+    CarPlayAdapter();
+    ~CarPlayAdapter() override;
+
+    Result<void> initialize([[maybe_unused]] const std::string& config) override;
+    Result<void> shutdown() override;
+>>>>>>> main
 
 private:
     core::Capabilities capabilities_;

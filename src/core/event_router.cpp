@@ -11,6 +11,10 @@
 #include <functional>
 #include <memory>
 #include <atomic>
+<<<<<<< HEAD
+=======
+#include <algorithm>
+>>>>>>> main
 
 namespace phone_projection {
 namespace core {
