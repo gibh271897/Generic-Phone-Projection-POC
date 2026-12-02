@@ -99,7 +99,7 @@ private:
 // Utility Functions
 // ============================================================================
 
-/** Generate a UUID v4 */
+/** Generate a UUID for connection */
 std::string generate_uuid();
 
 /** Get current timestamp as ISO 8601 string */

@@ -62,6 +62,8 @@ add_library(pp_core STATIC
     core/config_manager.cpp
     core/error_handler.cpp
     core/projection_middleware.cpp
+    core/auth_manager.cpp
+    core/logging_diagnostics.cpp
 )
 
 target_include_directories(pp_core
@@ -110,6 +112,84 @@ set_target_properties(pp_android_auto PROPERTIES
     VISIBILITY_INLINES_HIDDEN ON
 )
 
+# CarPlay adapter library (Mock - demonstrates portability)
+add_library(pp_carplay STATIC
+    carplay/carplay_adapter.cpp
+)
+
+target_include_directories(pp_carplay
+    PUBLIC
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include>
+        $<INSTALL_INTERFACE:include>
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/carplay
+)
+
+target_link_libraries(pp_carplay
+    PUBLIC
+        pp_common
+        pp_platform
+        pp_core
+)
+
+set_target_properties(pp_carplay PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN ON
+)
+
+# IVI (In-Vehicle Infotainment) adapter library
+add_library(pp_ivi STATIC
+    ivi/ivi_adapter.cpp
+)
+
+target_include_directories(pp_ivi
+    PUBLIC
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include>
+        $<INSTALL_INTERFACE:include>
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/ivi
+)
+
+target_link_libraries(pp_ivi
+    PUBLIC
+        pp_common
+        pp_platform
+        pp_core
+)
+
+set_target_properties(pp_ivi PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN ON
+)
+
+# Smart Cluster adapter library
+add_library(pp_smart_cluster STATIC
+    smart_cluster/smart_cluster_adapter.cpp
+)
+
+target_include_directories(pp_smart_cluster
+    PUBLIC
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include>
+        $<INSTALL_INTERFACE:include>
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/smart_cluster
+)
+
+target_link_libraries(pp_smart_cluster
+    PUBLIC
+        pp_common
+        pp_platform
+        pp_core
+)
+
+set_target_properties(pp_smart_cluster PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN ON
+)
+
 # Convenience target for all libraries
 add_library(phone_projection_middleware INTERFACE)
 target_link_libraries(phone_projection_middleware INTERFACE
@@ -117,10 +197,13 @@ target_link_libraries(phone_projection_middleware INTERFACE
     pp_platform
     pp_core
     pp_android_auto
+    pp_carplay
+    pp_ivi
+    pp_smart_cluster
 )
 
 # Install targets
-install(TARGETS pp_common pp_platform pp_core pp_android_auto
+install(TARGETS pp_common pp_platform pp_core pp_android_auto pp_carplay pp_ivi pp_smart_cluster
     EXPORT PhoneProjectionMiddlewareTargets
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}

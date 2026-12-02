@@ -7,6 +7,9 @@
 #include "common/common.hpp"
 #include "platform/platform_adapter.hpp"
 #include "android_auto/android_auto_adapter.hpp"
+#include "ivi/ivi_adapter.hpp"
+#include "carplay/carplay_adapter.hpp"
+#include "smart_cluster/smart_cluster_adapter.hpp"
 #include <unordered_map>
 #include <mutex>
 #include <memory>
@@ -30,10 +33,13 @@ public:
             return Result<void>();
         }
 
-        // Explicitly register Android Auto adapter (handles static library linkage)
+        // Explicitly register all adapters (handles static library linkage)
         android_auto::register_android_auto_adapter();
+        ivi::register_ivi_adapter();
+        carplay::register_carplay_adapter();
+        smart_cluster::register_smart_cluster_adapter();
 
-        // Initialize default adapter if available
+        // Initialize default adapter if available (first registered)
         auto adapters = platform::AdapterFactory::instance().get_registered_adapters();
         if (!adapters.empty()) {
             auto adapter = platform::AdapterFactory::instance().create(adapters[0]);

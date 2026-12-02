@@ -283,6 +283,55 @@ void CommandParser::register_commands() {
             cmd.args = {level};  // Store lowercase version
             return cmd;
         });
+
+    // Failure simulation commands
+    add(CommandType::SimulateConnectionFailure, "simulate connection_failure", {"sim conn_fail"},
+        "Simulate connection establishment failure",
+        "simulate connection_failure",
+        "Triggers a simulated connection failure (e.g., cable unplugged, network error).",
+        true, true,
+        [](const std::vector<std::string>& args) -> ParsedCommand {
+            ParsedCommand cmd;
+            cmd.type = CommandType::SimulateConnectionFailure;
+            cmd.args = args;
+            return cmd;
+        });
+
+    add(CommandType::SimulateLinkLoss, "simulate link_loss", {"sim link_loss", "sim disconnect"},
+        "Simulate unexpected link loss during active session",
+        "simulate link_loss",
+        "Triggers a simulated link loss (phone unplugged, Bluetooth dropped) during projection.",
+        true, true,
+        [](const std::vector<std::string>& args) -> ParsedCommand {
+            ParsedCommand cmd;
+            cmd.type = CommandType::SimulateLinkLoss;
+            cmd.args = args;
+            return cmd;
+        });
+
+    add(CommandType::SimulateAuthFailure, "simulate auth_failure", {"sim auth_fail"},
+        "Simulate authentication failure (wrong PIN)",
+        "simulate auth_failure",
+        "Triggers a simulated authentication failure.",
+        true, true,
+        [](const std::vector<std::string>& args) -> ParsedCommand {
+            ParsedCommand cmd;
+            cmd.type = CommandType::SimulateAuthFailure;
+            cmd.args = args;
+            return cmd;
+        });
+
+    add(CommandType::SimulateReconnection, "simulate reconnection", {"sim reconnect"},
+        "Simulate reconnection with exponential backoff",
+        "simulate reconnection",
+        "Triggers a simulated reconnection sequence with exponential backoff delays.",
+        true, true,
+        [](const std::vector<std::string>& args) -> ParsedCommand {
+            ParsedCommand cmd;
+            cmd.type = CommandType::SimulateReconnection;
+            cmd.args = args;
+            return cmd;
+        });
 }
 
 ParsedCommand CommandParser::parse(const std::string& input) {
@@ -385,6 +434,10 @@ namespace {
         {CommandType::SendInput, true, false},
         {CommandType::Status, true, false},
         {CommandType::SetLogLevel, false, false},
+        {CommandType::SimulateConnectionFailure, true, true},
+        {CommandType::SimulateLinkLoss, true, true},
+        {CommandType::SimulateAuthFailure, true, true},
+        {CommandType::SimulateReconnection, true, true},
         {CommandType::Unknown, false, false},
     };
 }

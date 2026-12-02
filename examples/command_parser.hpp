@@ -33,6 +33,12 @@ enum class CommandType {
     SendInput,
     Status,
     SetLogLevel,
+    // Failure simulation commands
+    SimulateConnectionFailure,
+    SimulateLinkLoss,
+    SimulateAuthFailure,
+    // New: Reconnection simulation
+    SimulateReconnection,
     Unknown
 };
 

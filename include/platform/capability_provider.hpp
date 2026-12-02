@@ -7,6 +7,7 @@
 
 #include "core/interfaces.hpp"
 #include <memory>
+#include <algorithm>
 
 namespace phone_projection {
 namespace platform {

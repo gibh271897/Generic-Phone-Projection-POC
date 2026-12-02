@@ -20,6 +20,9 @@
 namespace phone_projection {
 namespace core {
 
+// Forward declarations
+class IAuthenticationManager;
+
 // ============================================================================
 // Common Types
 // ============================================================================
@@ -107,13 +110,17 @@ inline std::error_code make_error_code(ErrorCode e) {
     return std::error_code(static_cast<int>(e), std::generic_category());
 }
 
-/** Session states */
+/** Session states - 9 states as per requirments */
 enum class SessionState {
-    Disconnected,
-    Connecting,
-    Connected,
-    Disconnecting,
-    Error
+    Idle,           // Initial state, no session created
+    Discovering,    // Device discovery in progress
+    Connecting,     // Connection establishment in progress
+    Connected,      // Connection established, awaiting authentication
+    Authenticating, // Authentication in progress
+    Ready,          // Authenticated, ready for projection
+    Projecting,     // Active projection session
+    Disconnecting,  // Graceful disconnection in progress
+    Error           // Error state
 };
 
 /** Projection capabilities negotiated during session establishment */
@@ -191,6 +198,11 @@ struct Event {
     Event(EventType t, const std::string& sid = "", const std::string& src = "core")
         : type(t), timestamp(std::chrono::steady_clock::now()), session_id(sid), source(src) {}
     virtual ~Event() = default;
+
+    /** Get human-readable event details (for logging/debugging without dynamic_cast) */
+    virtual std::string get_details() const {
+        return "Event(type=" + std::to_string(static_cast<int>(type)) + ")";
+    }
 };
 
 /** Touch event */
@@ -206,6 +218,14 @@ struct TouchEvent : Event {
         type = (a == Action::Down) ? EventType::TouchDown :
                (a == Action::Up) ? EventType::TouchUp : EventType::TouchMove;
     }
+
+    std::string get_details() const override {
+        std::string action_str = (action == Action::Down) ? "Down" :
+                                 (action == Action::Up) ? "Up" :
+                                 (action == Action::Move) ? "Move" : "Cancel";
+        return "TouchEvent(action=" + action_str + ", x=" + std::to_string(x) +
+               ", y=" + std::to_string(y) + ", pointer_id=" + std::to_string(pointer_id) + ")";
+    }
 };
 
 /** Rotary event */
@@ -220,6 +240,13 @@ struct RotaryEvent : Event {
                (a == Action::CounterClockwise) ? EventType::RotaryCounterClockwise :
                (a == Action::Press) ? EventType::RotaryPress : EventType::KeyRelease;
     }
+
+    std::string get_details() const override {
+        std::string action_str = (action == Action::Clockwise) ? "Clockwise" :
+                                 (action == Action::CounterClockwise) ? "CounterClockwise" :
+                                 (action == Action::Press) ? "Press" : "Release";
+        return "RotaryEvent(action=" + action_str + ", steps=" + std::to_string(steps) + ")";
+    }
 };
 
 /** Key event */
@@ -233,6 +260,11 @@ struct KeyEvent : Event {
         : Event(EventType::KeyPress, sid), action(a), key_code(code) {
         type = (a == Action::Press) ? EventType::KeyPress : EventType::KeyRelease;
     }
+
+    std::string get_details() const override {
+        std::string action_str = (action == Action::Press) ? "Press" : "Release";
+        return "KeyEvent(action=" + action_str + ", key_code=" + std::to_string(key_code) + ")";
+    }
 };
 
 /** Voice event */
@@ -243,6 +275,11 @@ struct VoiceEvent : Event {
 
     VoiceEvent(const std::string& text, float conf, bool final, const std::string& sid = "")
         : Event(EventType::VoiceCommand, sid), transcript(text), confidence(conf), is_final(final) {}
+
+    std::string get_details() const override {
+        return "VoiceEvent(transcript='" + transcript + "', confidence=" + std::to_string(confidence) +
+               ", final=" + (is_final ? "true" : "false") + ")";
+    }
 };
 
 // ============================================================================
@@ -283,12 +320,27 @@ public:
     /** Disconnect a session */
     virtual Result<void> disconnect(const std::string& session_id) = 0;
 
+    /** Start authentication for a session */
+    virtual Result<void> start_authentication(const std::string& session_id) = 0;
+
+    /** Complete authentication (called by adapter after auth) */
+    virtual Result<void> complete_authentication(const std::string& session_id, bool success) = 0;
+
+    /** Start projection */
+    virtual Result<void> start_projection(const std::string& session_id) = 0;
+
+    /** Stop projection */
+    virtual Result<void> stop_projection(const std::string& session_id) = 0;
+
     /** Register session state change callback */
     using SessionStateCallback = std::function<void(const std::string&, SessionState, SessionState)>;
     virtual void register_state_callback(SessionStateCallback callback) = 0;
 
     /** Set the connection manager provider for wiring up connection callbacks */
     virtual void set_connection_manager_provider(std::function<IConnectionManager*()> provider) = 0;
+
+    /** Set the authentication manager provider for triggering authentication */
+    virtual void set_auth_manager_provider(std::function<IAuthenticationManager*()> provider) = 0;
 };
 
 /** Interface for lifecycle management */
@@ -499,6 +551,13 @@ public:
     /** Register data received callback */
     using DataCallback = std::function<void(const std::vector<uint8_t>&)>;
     virtual void register_data_callback(DataCallback callback) = 0;
+
+    /** Failure simulation APIs for testing/demo */
+    /** Simulate connection failure with specific error */
+    virtual Result<void> simulate_connection_failure(ErrorCode error = ErrorCode::ConnectionFailed) = 0;
+
+    /** Simulate link loss during active session */
+    virtual Result<void> simulate_link_loss() = 0;
 };
 
 /** Resource management interface */
@@ -570,7 +629,7 @@ class IUiRenderer {
 public:
     virtual ~IUiRenderer() = default;
 
-    /** Template types (Android Auto Car App Library style) */
+    /** Template types (Android Auto App Library style) */
     enum class TemplateType {
         NavigationTemplate,
         MediaTemplate,
@@ -614,13 +673,16 @@ public:
 
     /** Check if capability is supported */
     virtual bool supports(const std::string& capability_name) const = 0;
+
+    /** Set platform capabilities (for derived adapters to customize) */
+    virtual void set_capabilities(const Capabilities& caps) = 0;
 };
 
 // ============================================================================
-// Main Middleware entry
+// Main Middleware Facade
 // ============================================================================
 
-/** Main middleware entry - single entry point for applications */
+/** Main middleware facade - single entry point for applications */
 class IProjectionMiddleware {
 public:
     virtual ~IProjectionMiddleware() = default;
@@ -639,6 +701,9 @@ public:
 
     /** Get error handler */
     virtual IErrorHandler* error_handler() = 0;
+
+    /** Get authentication manager */
+    virtual IAuthenticationManager* auth_manager() = 0;
 
     /** Create and connect a session in one call (convenience) */
     virtual Result<std::string> create_and_connect_session(const VehicleProfile& profile) = 0;
@@ -659,6 +724,16 @@ public:
 
     /** Release a resource */
     virtual Result<void> release_resource(const std::string& token) = 0;
+
+    /** Failure simulation APIs for testing/demo */
+    /** Simulate connection failure */
+    virtual Result<void> simulate_connection_failure(ErrorCode error = ErrorCode::ConnectionFailed) = 0;
+
+    /** Simulate link loss during active session */
+    virtual Result<void> simulate_link_loss() = 0;
+
+    /** Simulate authentication failure */
+    virtual Result<void> simulate_auth_failure() = 0;
 };
 
 // Factory functions for creating core components

@@ -6,6 +6,7 @@
 #pragma once
 
 #include "core/interfaces.hpp"
+#include "common/common.hpp"
 #include <memory>
 #include <functional>
 #include <string>
@@ -30,7 +31,14 @@ public:
     UiRendererBase& operator=(const UiRendererBase&) = delete;
 
     // IUiRenderer interface
-    Result<void> render_template(TemplateType type, const std::string& json_payload) override = 0;
+    Result<void> render_template(TemplateType type, const std::string& json_payload) override {
+        // Default implementation - derived classes can override and call this
+        PP_LOG_DEBUG("UiRendererBase::render_template called for type {}", static_cast<int>(type));
+        if (callback_) {
+            callback_(type, json_payload);
+        }
+        return Result<void>();
+    }
 
     Result<void> invalidate() override = 0;
 

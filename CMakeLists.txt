@@ -48,7 +48,9 @@ elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
         /W4 /WX
         /permissive- /Zc:__cplusplus /Zc:throwingNew
         /external:W3
+        /Zi
     )
+    add_link_options(/DEBUG)
 endif()
 
 # Sanitizers

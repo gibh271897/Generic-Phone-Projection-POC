@@ -4,7 +4,10 @@ add_executable(unit_tests
     test_core.cpp
     test_platform.cpp
     test_android_auto.cpp
+    test_carplay.cpp
     test_command_parser.cpp
+    test_failure_scenarios.cpp
+    test_variants.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/../examples/command_parser.cpp
 )
 

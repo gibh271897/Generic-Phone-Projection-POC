@@ -4,6 +4,7 @@
  */
 
 #include "core/interfaces.hpp"
+#include "core/auth_manager.hpp"
 #include "common/common.hpp"
 #include <memory>
 
@@ -18,15 +19,29 @@ public:
         event_router_ = create_event_router();
         config_manager_ = create_config_manager();
         error_handler_ = create_error_handler();
+        auth_manager_ = create_authentication_manager();
+
+        // Initialize auth manager
+        auth_manager_->initialize();
 
         // Wire up internal callbacks
         setup_callbacks();
 
         // Wire up connection manager provider after lifecycle is initialized
         setup_connection_manager_provider();
+
+        // Wire up auth callback to session manager
+        setup_auth_callback();
+
+        // Wire up auth manager provider to session manager
+        setup_auth_manager_provider();
     }
 
-    ~ProjectionMiddlewareImpl() override = default;
+    ~ProjectionMiddlewareImpl() override {
+        if (auth_manager_) {
+            auth_manager_->shutdown();
+        }
+    }
 
     ISessionManager* session_manager() override {
         return session_manager_.get();
@@ -46,6 +61,10 @@ public:
 
     IErrorHandler* error_handler() override {
         return error_handler_.get();
+    }
+
+    IAuthenticationManager* auth_manager() override {
+        return auth_manager_.get();
     }
 
     Result<std::string> create_and_connect_session(const VehicleProfile& profile) override {
@@ -107,6 +126,32 @@ public:
         return resource_mgr->release_resource(token);
     }
 
+    Result<void> simulate_connection_failure(ErrorCode error) override {
+        auto* conn_mgr = lifecycle_manager_->get_connection_manager();
+        if (!conn_mgr) {
+            return Result<void>(make_error_code(ErrorCode::AdapterNotFound));
+        }
+
+        // Use virtual interface method - no dynamic_cast needed!
+        return conn_mgr->simulate_connection_failure(error);
+    }
+
+    Result<void> simulate_link_loss() override {
+        auto* conn_mgr = lifecycle_manager_->get_connection_manager();
+        if (!conn_mgr) {
+            return Result<void>(make_error_code(ErrorCode::AdapterNotFound));
+        }
+
+        // Use virtual interface method - no dynamic_cast needed!
+        return conn_mgr->simulate_link_loss();
+    }
+
+    Result<void> simulate_auth_failure() override {
+        // This method needs a session ID to work properly
+        // The demo app will call auth_manager directly instead
+        return Result<void>(make_error_code(ErrorCode::InternalError));
+    }
+
 private:
     void setup_callbacks() {
         // Session state changes -> event router
@@ -116,14 +161,17 @@ private:
             Event event(EventType::SessionCreated, session_id, "core");
             // Map state to event type
             switch (new_state) {
+                case SessionState::Idle:
+                case SessionState::Discovering:
                 case SessionState::Connecting:
                     event.type = EventType::SessionCreated;
                     break;
                 case SessionState::Connected:
+                case SessionState::Authenticating:
+                case SessionState::Ready:
                     event.type = EventType::SessionConnected;
                     break;
                 case SessionState::Disconnecting:
-                case SessionState::Disconnected:
                     event.type = EventType::SessionDisconnected;
                     break;
                 case SessionState::Error:
@@ -156,11 +204,32 @@ private:
         });
     }
 
+    void setup_auth_callback() {
+        // Wire auth manager callback to session manager
+        auth_manager_->register_auth_callback([this](const AuthEvent& event) {
+            PP_LOG_INFO("[AuthCallback] Auth event: session={}, state={}, message={}",
+                        event.session_id, static_cast<int>(event.state), event.message);
+            if (event.state == AuthState::Authenticated) {
+                session_manager_->complete_authentication(event.session_id, true);
+            } else if (event.state == AuthState::AuthFailed) {
+                session_manager_->complete_authentication(event.session_id, false);
+            }
+        });
+    }
+
+    void setup_auth_manager_provider() {
+        // Wire auth manager provider to session manager so it can trigger authentication
+        session_manager_->set_auth_manager_provider([this]() {
+            return auth_manager_.get();
+        });
+    }
+
     std::unique_ptr<ISessionManager> session_manager_;
     std::unique_ptr<ILifecycleManager> lifecycle_manager_;
     std::unique_ptr<IEventRouter> event_router_;
     std::unique_ptr<IConfigurationManager> config_manager_;
     std::unique_ptr<IErrorHandler> error_handler_;
+    std::unique_ptr<IAuthenticationManager> auth_manager_;
 };
 
 std::unique_ptr<IProjectionMiddleware> create_projection_middleware() {
